@@ -33,9 +33,9 @@ func _ready() -> void:
 	trigger.collision_mask = 2
 	trigger.monitorable = false
 	var box := RectangleShape2D.new()
-	box.size = Vector2(46.0, 66.0)
+	box.size = Vector2(44.0, 54.0)
 	trigger_shape.shape = box
-	trigger.position = Vector2(0.0, -36.0)
+	trigger.position = Vector2(0.0, -32.0)
 	trigger.area_entered.connect(_on_trigger_area_entered)
 	reset_trap()
 
@@ -52,14 +52,14 @@ func _draw() -> void:
 		return
 	# cream EXIT plaque above the door + pulsing arrow, all in the room palette
 	var pulse := 0.5 + 0.5 * sin(_anim_t * 5.0)
-	draw_rect(Rect2(-27.0, -109.0, 54.0, 20.0), TilePainter.RED, true)
-	draw_rect(Rect2(-25.0, -107.0, 50.0, 16.0), TilePainter.CREAM, true)
+	draw_rect(Rect2(-27.0, -93.0, 54.0, 20.0), TilePainter.RED, true)
+	draw_rect(Rect2(-25.0, -91.0, 50.0, 16.0), TilePainter.CREAM, true)
 	var font := UiStyle.bold()
-	draw_string(font, Vector2(-25.0, -96.0), "EXIT", HORIZONTAL_ALIGNMENT_CENTER, 50.0, 8, TilePainter.RED.lerp(TilePainter.RED_HOT, pulse * 0.6))
+	draw_string(font, Vector2(-25.0, -80.0), "EXIT", HORIZONTAL_ALIGNMENT_CENTER, 50.0, 8, TilePainter.RED.lerp(TilePainter.RED_HOT, pulse * 0.6))
 	# bouncing chevrons pointing down at the door
 	var bounce := roundf(sin(_anim_t * 6.0) * 2.0)
 	for i in 2:
-		var y := -87.0 + float(i) * 5.0 + bounce
+		var y := -71.0 + float(i) * 5.0 + bounce
 		var c := TilePainter.RED if i == 0 else TilePainter.RED_HOT
 		draw_colored_polygon(PackedVector2Array([Vector2(-5.0, y), Vector2(5.0, y), Vector2(0.0, y + 5.0)]), c)
 
@@ -97,7 +97,7 @@ func _begin_flee() -> void:
 	_flee_remaining -= 1
 	_set_trigger_enabled(false)
 	AudioManager.play_sfx("door_taunt", 0.02)
-	triggered.emit(global_position + Vector2(0, -40), 1.0)
+	triggered.emit(global_position + Vector2(0, -32), 1.0)
 	if _tween and _tween.is_valid():
 		_tween.kill()
 	var target_x := global_position.x + flee_step
@@ -109,17 +109,17 @@ func _begin_flee() -> void:
 
 
 func _shake_door(v: float) -> void:
-	door.position = Vector2(roundf(sin(v * 85.0) * 2.5), -40.0)
+	door.position = Vector2(roundf(sin(v * 85.0) * 2.5), -32.0)
 
 
 func _dash_start() -> void:
 	AudioManager.play_sfx("door_dash", 0.02)
-	triggered.emit(global_position + Vector2(0, -36), 0.8)
+	triggered.emit(global_position + Vector2(0, -32), 0.8)
 
 
 func _flee_finished() -> void:
-	door.position = Vector2(0.0, -40.0)
-	triggered.emit(global_position + Vector2(0, -36), 0.8)
+	door.position = Vector2(0.0, -32.0)
+	triggered.emit(global_position + Vector2(0, -32), 0.8)
 	_state = State.IDLE
 	if _flee_remaining <= 0:
 		_set_trigger_enabled(true)
@@ -135,11 +135,11 @@ func open() -> void:
 	_set_trigger_enabled(false)
 	if _tween and _tween.is_valid():
 		_tween.kill()
-	door.position = Vector2(0.0, -40.0)
+	door.position = Vector2(0.0, -32.0)
 	_tween = create_tween().set_parallel(true)
 	_tween.tween_property(door, "scale", Vector2(1.12, 1.08), 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_tween.tween_property(door, "modulate", Color(1.25, 1.45, 1.45, 1.0), 0.22)
-	triggered.emit(global_position + Vector2(0, -40), 1.5)
+	triggered.emit(global_position + Vector2(0, -32), 1.5)
 
 
 func reset_trap() -> void:
@@ -150,7 +150,7 @@ func reset_trap() -> void:
 	position.x = _start_x
 	if _tween and _tween.is_valid():
 		_tween.kill()
-	door.position = Vector2(0.0, -40.0)
+	door.position = Vector2(0.0, -32.0)
 	door.scale = Vector2.ONE
 	door.modulate = Color(1, 1, 1, 1)
 	_set_trigger_enabled(_flee_remaining <= 0)

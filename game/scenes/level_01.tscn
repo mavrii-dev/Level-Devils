@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/level.gd" id="1_level"]
 [ext_resource type="Script" path="res://scripts/art/backdrop.gd" id="2_backdrop"]
@@ -17,7 +17,6 @@
 [ext_resource type="PackedScene" path="res://scenes/UI/hud.tscn" id="15_hud"]
 [ext_resource type="PackedScene" path="res://scenes/UI/pause_menu.tscn" id="16_pause"]
 [ext_resource type="PackedScene" path="res://scenes/UI/level_complete.tscn" id="17_complete"]
-[ext_resource type="Texture2D" path="res://assets/sprites/original/spikes.png" id="18_spikes"]
 
 [node name="Level01" type="Node2D"]
 script = ExtResource("1_level")
@@ -40,48 +39,6 @@ mouse_filter = 2
 script = ExtResource("2_backdrop")
 far_factor = 0.16
 mid_factor = 0.42
-
-[node name="Decor" type="Node2D" parent="."]
-
-[node name="Spikes1A" type="Sprite2D" parent="Decor"]
-position = Vector2(768, 312)
-texture = ExtResource("18_spikes")
-
-[node name="Spikes1B" type="Sprite2D" parent="Decor"]
-position = Vector2(858, 312)
-texture = ExtResource("18_spikes")
-
-[node name="Spikes1C" type="Sprite2D" parent="Decor"]
-position = Vector2(948, 312)
-texture = ExtResource("18_spikes")
-
-[node name="Spikes1D" type="Sprite2D" parent="Decor"]
-position = Vector2(1038, 312)
-texture = ExtResource("18_spikes")
-
-[node name="Spikes1E" type="Sprite2D" parent="Decor"]
-position = Vector2(1128, 312)
-texture = ExtResource("18_spikes")
-
-[node name="Spikes2A" type="Sprite2D" parent="Decor"]
-position = Vector2(2260, 312)
-texture = ExtResource("18_spikes")
-
-[node name="Spikes2B" type="Sprite2D" parent="Decor"]
-position = Vector2(2350, 312)
-texture = ExtResource("18_spikes")
-
-[node name="Spikes2C" type="Sprite2D" parent="Decor"]
-position = Vector2(2440, 312)
-texture = ExtResource("18_spikes")
-
-[node name="Spikes2D" type="Sprite2D" parent="Decor"]
-position = Vector2(2530, 312)
-texture = ExtResource("18_spikes")
-
-[node name="Spikes2E" type="Sprite2D" parent="Decor"]
-position = Vector2(2620, 312)
-texture = ExtResource("18_spikes")
 
 [node name="Ground" type="Node2D" parent="."]
 

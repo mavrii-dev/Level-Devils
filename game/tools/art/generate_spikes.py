@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Draw BAITFALL's own spike strip (assets/sprites/original/spikes.png).
 
-The pack's obstacle.png spikes are only 26 px tall and rounded, so at the tiny
-hero scale they read as pebbles. This replaces them with three hard 48 px
-triangles in the room's deep red, kept inside the same 90x64 frame so the trap
-geometry does not change. 1 px cream edge on the lit side.
+The pack's obstacle.png spikes are only 26 px tall and rounded, so they read as
+pebbles. This draws three hard triangles in the room's deep red, sized relative
+to the 46 px hero: 28 px tall teeth are waist-high on him, so the strip reads as
+a hazard to hop over instead of a wall. 1 px lit facet on the left of each tooth.
 """
 from pathlib import Path
 
@@ -13,9 +13,9 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "assets" / "sprites" / "original" / "spikes.png"
 
-W, H = 90, 64
-BASE_H = 4
-TIP_H = 48  # spikes occupy the lower 48 px, exactly like the pack strip
+W, H = 90, 28
+BASE_H = 3
+TIP_H = 25  # teeth reach nearly the top of the frame
 
 RED = (109, 18, 0, 255)
 RED_LIT = (165, 42, 0, 255)

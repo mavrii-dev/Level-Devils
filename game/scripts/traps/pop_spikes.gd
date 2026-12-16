@@ -16,9 +16,9 @@ extends Trap
 @export var auto_trigger := true
 
 const SPIKE_W := 30.0
-const SPIKE_H := 64.0
-const HIDE_FLOOR := 58.0
-const HIDE_CEILING := 86.0
+const SPIKE_H := 28.0
+const HIDE_FLOOR := 24.0
+const HIDE_CEILING := 32.0
 
 var _state := "hidden"  # hidden -> arming -> rising -> up
 var _seq := 0
@@ -58,17 +58,17 @@ func _configure() -> void:
 	var box := RectangleShape2D.new()
 	# Deadly strip covers the upper half of the teeth plus a little slack so a player
 	# standing on the floor inside the spike row is hit as well.
-	box.size = Vector2(w - 12.0, 26.0)
+	box.size = Vector2(w - 12.0, 24.0)
 	hazard_shape.shape = box
 	if from_ceiling:
 		sprite.flip_v = true
 		sprite.position = Vector2(-w * 0.5, 0.0)
-		hazard_shape.position = Vector2(0.0, 29.0)
+		hazard_shape.position = Vector2(0.0, 13.0)
 		_hidden_pos = Vector2(0.0, -HIDE_CEILING)
 	else:
 		sprite.flip_v = false
 		sprite.position = Vector2(-w * 0.5, -SPIKE_H)
-		hazard_shape.position = Vector2(0.0, -29.0)
+		hazard_shape.position = Vector2(0.0, -13.0)
 		_hidden_pos = Vector2(0.0, HIDE_FLOOR)
 	_mover.position = _hidden_pos
 	var tbox := RectangleShape2D.new()
@@ -108,7 +108,7 @@ func _rise() -> void:
 	_state = "rising"
 	set_shape_enabled(hazard_shape, true)
 	AudioManager.play_sfx("pop_spikes", 0.04)
-	triggered.emit(global_position + Vector2(0, -30), 2.0)
+	triggered.emit(global_position + Vector2(0, -14), 2.0)
 	if _tween and _tween.is_valid():
 		_tween.kill()
 	_tween = create_tween()

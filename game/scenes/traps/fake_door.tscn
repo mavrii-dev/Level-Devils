@@ -11,7 +11,7 @@ script = ExtResource("1_fake")
 trigger_zone = Rect2(-190, -84, 180, 84)
 
 [node name="Door" type="Sprite2D" parent="."]
-position = Vector2(0, -40)
+position = Vector2(0, -32)
 texture = ExtResource("2_png")
 
 [node name="Trigger" type="Area2D" parent="."]

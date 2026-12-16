@@ -40,7 +40,7 @@ func _build_taunt_label() -> void:
 	_taunt_label.name = "Taunt"
 	_taunt_label.text = "NOT TODAY >>"
 	_taunt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_taunt_label.position = Vector2(-110, -150)
+	_taunt_label.position = Vector2(-110, -130)
 	_taunt_label.size = Vector2(220, 20)
 	_taunt_label.add_theme_font_override("font", UiStyle.bold())
 	_taunt_label.add_theme_font_size_override("font_size", 16)
@@ -60,7 +60,7 @@ func _on_trigger_area_entered(area: Area2D) -> void:
 	_state = State.TAUNT
 	_t = 0.0
 	AudioManager.play_sfx("door_taunt", 0.02)
-	triggered.emit(global_position + Vector2(0, -40), 1.2)
+	triggered.emit(global_position + Vector2(0, -32), 1.2)
 
 
 func _physics_process(delta: float) -> void:
@@ -73,12 +73,12 @@ func _physics_process(delta: float) -> void:
 
 func _start_sink() -> void:
 	_state = State.SINK
-	door.position = Vector2(0, -40)
+	door.position = Vector2(0, -32)
 	AudioManager.play_sfx("door_dash", 0.03, -2.0)
 	if _tween and _tween.is_valid():
 		_tween.kill()
 	_tween = create_tween().set_parallel(true)
-	_tween.tween_property(door, "position:y", 46.0, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_tween.tween_property(door, "position:y", 38.0, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	_tween.tween_property(door, "modulate:a", 0.0, 0.2)
 	_tween.chain().tween_callback(_on_sunk)
 
@@ -124,7 +124,7 @@ func reset_trap() -> void:
 	if _taunt_tween and _taunt_tween.is_valid():
 		_taunt_tween.kill()
 	door.visible = true
-	door.position = Vector2(0, -40)
+	door.position = Vector2(0, -32)
 	door.modulate = Color(1, 1, 1, 1)
 	if _taunt_label != null:
 		_taunt_label.visible = false

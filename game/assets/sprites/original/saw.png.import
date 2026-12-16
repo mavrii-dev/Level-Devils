@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://yoqohfgodor7"
-path="res://.godot/imported/saw_overlay.png-eb959e9841e9885a00a63edad968d18d.ctex"
+uid="uid://ds121ayprl6el"
+path="res://.godot/imported/saw.png-620e554c25f3b59476bd2cf22076d2ea.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/original/saw_overlay.png"
-dest_files=["res://.godot/imported/saw_overlay.png-eb959e9841e9885a00a63edad968d18d.ctex"]
+source_file="res://assets/sprites/original/saw.png"
+dest_files=["res://.godot/imported/saw.png-620e554c25f3b59476bd2cf22076d2ea.ctex"]
 
 [params]
 
