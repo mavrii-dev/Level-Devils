@@ -1,0 +1,32 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/traps/drop_block.gd" id="1_block"]
+[ext_resource type="Texture2D" path="res://assets/sprites/on_amber/arsenal.png" id="2_png"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hazard"]
+size = Vector2(64, 76)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_trigger"]
+size = Vector2(220, 158)
+
+[node name="DropBlock" type="Node2D"]
+script = ExtResource("1_block")
+shake_time = 0.62
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_png")
+
+[node name="Hazard" type="Area2D" parent="."]
+collision_layer = 4
+monitoring = false
+
+[node name="Shape" type="CollisionShape2D" parent="Hazard"]
+position = Vector2(0, 5)
+shape = SubResource("RectangleShape2D_hazard")
+
+[node name="Trigger" type="Area2D" parent="."]
+collision_layer = 8
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape2D" parent="Trigger"]
+shape = SubResource("RectangleShape2D_trigger")

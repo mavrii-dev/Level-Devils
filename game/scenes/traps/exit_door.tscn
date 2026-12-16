@@ -1,0 +1,22 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/traps/exit_door.gd" id="1_exit"]
+[ext_resource type="Texture2D" path="res://assets/sprites/on_amber/door.png" id="2_png"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_trigger"]
+size = Vector2(46, 66)
+
+[node name="ExitDoor" type="Node2D"]
+script = ExtResource("1_exit")
+
+[node name="Door" type="Sprite2D" parent="."]
+position = Vector2(0, -40)
+texture = ExtResource("2_png")
+
+[node name="Trigger" type="Area2D" parent="."]
+position = Vector2(0, -36)
+collision_layer = 8
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape2D" parent="Trigger"]
+shape = SubResource("RectangleShape2D_trigger")
