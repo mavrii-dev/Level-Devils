@@ -1,0 +1,126 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/UI/main_menu.gd" id="1_menu"]
+[ext_resource type="Script" path="res://scripts/art/backdrop.gd" id="2_backdrop"]
+[ext_resource type="Script" path="res://scripts/UI/flame_banner.gd" id="3_banner"]
+[ext_resource type="Script" path="res://scripts/UI/menu_tile.gd" id="4_tile"]
+[ext_resource type="Texture2D" path="res://assets/sprites/original/logo.png" id="5_logo"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Bold.ttf" id="6_bold"]
+[ext_resource type="PackedScene" path="res://scenes/UI/settings_panel.tscn" id="7_settings"]
+[ext_resource type="PackedScene" path="res://scenes/UI/credits_panel.tscn" id="8_credits"]
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Backdrop" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_backdrop")
+room_color = Color(1, 0.674510, 0.196078, 1)
+
+[node name="Banner" type="Control" parent="."]
+layout_mode = 0
+offset_right = 640.0
+offset_bottom = 130.0
+mouse_filter = 2
+script = ExtResource("3_banner")
+
+[node name="Logo" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 65.0
+offset_top = 10.0
+offset_right = 575.0
+offset_bottom = 90.0
+mouse_filter = 2
+texture = ExtResource("5_logo")
+
+[node name="Tagline" type="Label" parent="."]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 128.0
+offset_right = 640.0
+offset_bottom = 142.0
+theme_override_colors/font_color = Color(0.427451, 0.070588, 0.0, 1)
+theme_override_fonts/font = ExtResource("6_bold")
+theme_override_font_sizes/font_size = 8
+text = "THE FLOOR IS LYING TO YOU."
+horizontal_alignment = 1
+
+[node name="Menu" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 56.0
+offset_top = 158.0
+offset_right = 584.0
+offset_bottom = 280.0
+theme_override_constants/separation = 16
+
+[node name="PlayTile" type="Button" parent="Menu"]
+custom_minimum_size = Vector2(120, 118)
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("4_tile")
+kind = "play"
+tile_label = "PLAY"
+
+[node name="SettingsTile" type="Button" parent="Menu"]
+custom_minimum_size = Vector2(120, 118)
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("4_tile")
+kind = "settings"
+tile_label = "OPTIONS"
+
+[node name="CreditsTile" type="Button" parent="Menu"]
+custom_minimum_size = Vector2(120, 118)
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("4_tile")
+kind = "credits"
+tile_label = "CREDITS"
+
+[node name="QuitTile" type="Button" parent="Menu"]
+custom_minimum_size = Vector2(120, 118)
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("4_tile")
+kind = "quit"
+tile_label = "QUIT"
+
+[node name="RecordLabel" type="Label" parent="."]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 292.0
+offset_right = 640.0
+offset_bottom = 304.0
+theme_override_colors/font_color = Color(0.647059, 0.164706, 0.0, 1)
+theme_override_fonts/font = ExtResource("6_bold")
+theme_override_font_sizes/font_size = 8
+text = "NO RECORD YET  //  THE FLOOR IS WAITING"
+horizontal_alignment = 1
+
+[node name="Footer" type="Label" parent="."]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 342.0
+offset_right = 640.0
+offset_bottom = 354.0
+theme_override_colors/font_color = Color(0.427451, 0.070588, 0.0, 0.7)
+theme_override_fonts/font = ExtResource("6_bold")
+theme_override_font_sizes/font_size = 8
+text = "V1.0  //  ONE ROOM. MANY BETRAYALS."
+horizontal_alignment = 1
+
+[node name="SettingsPanel" parent="." instance=ExtResource("7_settings")]
+
+[node name="CreditsPanel" parent="." instance=ExtResource("8_credits")]

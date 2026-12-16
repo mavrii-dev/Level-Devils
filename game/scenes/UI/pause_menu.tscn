@@ -1,0 +1,79 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/UI/pause_menu.gd" id="1_pause"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Bold.ttf" id="2_bold"]
+
+[node name="PauseMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 50
+script = ExtResource("1_pause")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.239216, 0.054902, 0.0, 0.78)
+mouse_filter = 2
+
+[node name="Menu" type="PanelContainer" parent="Root"]
+layout_mode = 0
+offset_left = 220.0
+offset_top = 82.0
+offset_right = 420.0
+offset_bottom = 278.0
+
+[node name="Layout" type="VBoxContainer" parent="Root/Menu"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Root/Menu/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.427451, 0.070588, 0.0, 1)
+theme_override_fonts/font = ExtResource("2_bold")
+theme_override_font_sizes/font_size = 16
+text = "PAUSED"
+horizontal_alignment = 1
+
+[node name="Sub" type="Label" parent="Root/Menu/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.647059, 0.164706, 0.0, 1)
+theme_override_font_sizes/font_size = 8
+text = "THE FLOOR WILL WAIT."
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="Root/Menu/Layout"]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+
+[node name="ResumeButton" type="Button" parent="Root/Menu/Layout"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+text = "RESUME"
+
+[node name="RestartButton" type="Button" parent="Root/Menu/Layout"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+text = "RESTART ROOM"
+
+[node name="MenuButton" type="Button" parent="Root/Menu/Layout"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+text = "MAIN MENU"
+
+[node name="Hint" type="Label" parent="Root/Menu/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.658824, 0.415686, 0.011765, 1)
+theme_override_font_sizes/font_size = 8
+text = "ESC  RESUME"
+horizontal_alignment = 1
