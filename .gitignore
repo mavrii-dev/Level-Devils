@@ -1,0 +1,13 @@
+# Godot 4 editor/import cache
+.godot/
+*.godot/
+
+# Export output
+build/
+*.pck
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*~
