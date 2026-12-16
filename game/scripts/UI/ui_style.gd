@@ -70,7 +70,10 @@ static func theme() -> Theme:
 	return _theme
 
 
-## Wire up a list of menu buttons: hover grabs focus, focus/click play UI sounds.
+## Wire up a list of menu buttons: hover only highlights, focus/click play UI
+## sounds. Hover deliberately does NOT grab focus -- otherwise a mouse left
+## resting over a tile would hijack the keyboard selection (and a stray Enter
+## could quit the game).
 static func wire_buttons(buttons: Array, hover_sound := true) -> void:
 	for b in buttons:
 		if not (b is BaseButton):
@@ -78,11 +81,8 @@ static func wire_buttons(buttons: Array, hover_sound := true) -> void:
 		var btn := b as BaseButton
 		btn.focus_mode = Control.FOCUS_ALL
 		btn.mouse_entered.connect(func() -> void:
-			if not btn.disabled:
-				if not btn.has_focus():
-					btn.grab_focus()
-					if hover_sound:
-						AudioManager.play_sfx("ui_move", 0.0, -4.0)
+			if not btn.disabled and hover_sound:
+				AudioManager.play_sfx("ui_move", 0.0, -4.0)
 		)
 		btn.focus_entered.connect(func() -> void:
 			if hover_sound:

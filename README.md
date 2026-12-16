@@ -141,9 +141,12 @@ Visual QA (needs a display):
 ```bash
 godot --path game res://tests/screenshot_level.tscn   # gameplay shots
 godot --path game res://tests/screenshot_ui.tscn      # intro / menu / overlays
+godot --path game res://tests/screenshot_tour.tscn    # every screen in one pass
 ```
 
-Both write 640×360 PNGs to `/tmp/opencode/shots`.
+They write 640×360 PNGs to `/tmp/opencode/shots`. On a shared desktop use
+`xvfb-run -a --server-args="-screen 0 1280x720x24" godot ...` so real keypresses can't
+leak into the captures.
 
 ---
 
