@@ -13,6 +13,10 @@ var fails := 0
 
 func _ready() -> void:
 	print("== BAITFALL level 01 tests ==")
+	# Tests assert on English labels; a player who last chose 中文 in Options still
+	# has that saved in user://, so pin English for the run and restore it after.
+	var saved_locale := Locale.code()
+	Locale.set_locale("en", false)
 	await _test_boot_and_movement()
 	await _test_checkpoints_and_coins()
 	await _test_pit_death_respawn()
@@ -26,6 +30,7 @@ func _ready() -> void:
 	await _test_exit_sequence()
 	await _test_locale()
 	print("== %d checks, %d failures ==" % [checks, fails])
+	Locale.set_locale(saved_locale, false)
 	get_tree().quit(1 if fails > 0 else 0)
 
 
@@ -133,7 +138,13 @@ func _test_crumble_platform() -> void:
 	var platform: CrumblePlatform = level.get_node("Traps/CrumbleA")
 	var p := level.player
 	p.global_position = Vector2(830, 250)
-	await _wait(0.25)
+	# The hero is 38 px above the slab and falls under 1500 px/s² gravity, so wait for
+	# the sensor to fire instead of assuming a fixed wall-clock delay (slow machines
+	# made the old 0.25 s wait flaky).
+	var waited := 0.0
+	while platform.get_state() == CrumblePlatform.State.SOLID and waited < 0.9:
+		await get_tree().physics_frame
+		waited += 1.0 / 60.0
 	_check("crumble platform notices the player", platform.get_state() == CrumblePlatform.State.SHAKING, str(platform.get_state()))
 	await _wait(0.8)
 	_check("crumble platform falls away", platform.get_state() >= CrumblePlatform.State.FALLING, str(platform.get_state()))
