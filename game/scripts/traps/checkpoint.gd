@@ -59,32 +59,37 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	# stepped pixel halo when lit
-	if active:
-		var pulse := 0.5 + 0.5 * sin(_t * 3.2)
+	draw_lantern(self, active, _t)
+
+
+## The lantern post in shared so the room's fake checkpoint can wear the exact same
+## silhouette before it springs its trap. `glow` is the stepped halo shown when lit.
+static func draw_lantern(ci: CanvasItem, active: bool, t: float = 0.0, glow := true) -> void:
+	if active and glow:
+		var pulse := 0.5 + 0.5 * sin(t * 3.2)
 		for i in 3:
 			var grow := 6.0 + float(i) * 7.0
 			var a := (0.10 - float(i) * 0.028) * (0.75 + 0.25 * pulse)
-			draw_rect(Rect2(-14.0 - grow, -66.0 - grow, 28.0 + grow * 2.0, 26.0 + grow * 2.0), Color(TilePainter.CREAM.r, TilePainter.CREAM.g, TilePainter.CREAM.b, a), true)
+			ci.draw_rect(Rect2(-14.0 - grow, -66.0 - grow, 28.0 + grow * 2.0, 26.0 + grow * 2.0), Color(TilePainter.CREAM.r, TilePainter.CREAM.g, TilePainter.CREAM.b, a), true)
 	# base plate
-	draw_rect(Rect2(-12.0, -6.0, 24.0, 6.0), TilePainter.RED, true)
-	draw_rect(Rect2(-10.0, -5.0, 20.0, 2.0), TilePainter.BLOCK_HI, true)
+	ci.draw_rect(Rect2(-12.0, -6.0, 24.0, 6.0), TilePainter.RED, true)
+	ci.draw_rect(Rect2(-10.0, -5.0, 20.0, 2.0), TilePainter.BLOCK_HI, true)
 	# pole: gold shaft inside a red silhouette so it reads on amber
-	draw_rect(Rect2(-4.0, -50.0, 8.0, 45.0), TilePainter.RED, true)
-	draw_rect(Rect2(-2.0, -49.0, 4.0, 43.0), TilePainter.BLOCK, true)
-	draw_rect(Rect2(-2.0, -49.0, 1.0, 43.0), TilePainter.BLOCK_HI, true)
-	draw_rect(Rect2(-6.0, -27.0, 12.0, 3.0), TilePainter.RED, true)
+	ci.draw_rect(Rect2(-4.0, -50.0, 8.0, 45.0), TilePainter.RED, true)
+	ci.draw_rect(Rect2(-2.0, -49.0, 4.0, 43.0), TilePainter.BLOCK, true)
+	ci.draw_rect(Rect2(-2.0, -49.0, 1.0, 43.0), TilePainter.BLOCK_HI, true)
+	ci.draw_rect(Rect2(-6.0, -27.0, 12.0, 3.0), TilePainter.RED, true)
 	# lantern housing
-	draw_rect(Rect2(-11.0, -68.0, 22.0, 4.0), TilePainter.RED, true)
-	draw_rect(Rect2(-10.0, -64.0, 20.0, 18.0), TilePainter.RED, true)
-	draw_rect(Rect2(-8.0, -62.0, 16.0, 14.0), TilePainter.RED_DEEP, true)
+	ci.draw_rect(Rect2(-11.0, -68.0, 22.0, 4.0), TilePainter.RED, true)
+	ci.draw_rect(Rect2(-10.0, -64.0, 20.0, 18.0), TilePainter.RED, true)
+	ci.draw_rect(Rect2(-8.0, -62.0, 16.0, 14.0), TilePainter.RED_DEEP, true)
 	if active:
-		draw_rect(Rect2(-7.0, -61.0, 14.0, 12.0), TilePainter.CREAM, true)
-		draw_rect(Rect2(-5.0, -58.0, 5.0, 5.0), TilePainter.GOLD, true)
-		draw_rect(Rect2(-2.0, -53.0, 5.0, 3.0), TilePainter.ORANGE_HOT, true)
+		ci.draw_rect(Rect2(-7.0, -61.0, 14.0, 12.0), TilePainter.CREAM, true)
+		ci.draw_rect(Rect2(-5.0, -58.0, 5.0, 5.0), TilePainter.GOLD, true)
+		ci.draw_rect(Rect2(-2.0, -53.0, 5.0, 3.0), TilePainter.ORANGE_HOT, true)
 	else:
-		draw_rect(Rect2(-7.0, -61.0, 14.0, 12.0), TilePainter.ROOM_DEEP, true)
-		draw_rect(Rect2(-5.0, -59.0, 3.0, 3.0), TilePainter.RED_HOT, true)
-		draw_rect(Rect2(-1.0, -56.0, 4.0, 2.0), TilePainter.RED, true)
+		ci.draw_rect(Rect2(-7.0, -61.0, 14.0, 12.0), TilePainter.ROOM_DEEP, true)
+		ci.draw_rect(Rect2(-5.0, -59.0, 3.0, 3.0), TilePainter.RED_HOT, true)
+		ci.draw_rect(Rect2(-1.0, -56.0, 4.0, 2.0), TilePainter.RED, true)
 	# finial
-	draw_rect(Rect2(-2.0, -72.0, 4.0, 4.0), TilePainter.RED, true)
+	ci.draw_rect(Rect2(-2.0, -72.0, 4.0, 4.0), TilePainter.RED, true)
