@@ -55,6 +55,25 @@ theme_override_font_sizes/font_size = 8
 text = "TUNED FOR MAXIMUM SUSPICION."
 horizontal_alignment = 1
 
+[node name="LangRow" type="HBoxContainer" parent="Box/Margin/Layout"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Box/Margin/Layout/LangRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.427451, 0.070588, 0.0, 1)
+theme_override_font_sizes/font_size = 12
+text = "LANGUAGE"
+vertical_alignment = 1
+
+[node name="Toggle" type="Button" parent="Box/Margin/Layout/LangRow"]
+custom_minimum_size = Vector2(70, 24)
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "ENGLISH"
+
 [node name="Spacer" type="Control" parent="Box/Margin/Layout"]
 custom_minimum_size = Vector2(0, 2)
 layout_mode = 2

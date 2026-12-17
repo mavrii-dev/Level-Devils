@@ -3,16 +3,27 @@ extends Node
 ## frames for manual inspection. Run windowed (needs a rendering context):
 ##   DISPLAY=:0 godot --path game res://tests/screenshot_tour.tscn
 
-const SHOTS := "/tmp/opencode/shots"
+## Pass `-- zh` after `--` to run the whole tour in Chinese:
+##   xvfb-run -a godot --path game res://tests/screenshot_tour.tscn -- zh
+const SHOTS_EN := "/tmp/opencode/shots"
+const SHOTS_ZH := "/tmp/opencode/shots_zh"
 const INTRO := preload("res://scenes/intro.tscn")
 const MENU := preload("res://scenes/main_menu.tscn")
 const LEVEL := preload("res://scenes/level_01.tscn")
 
+var SHOTS := SHOTS_EN
 var _current: Node
 
 
 func _ready() -> void:
+	var want := "en"
+	for arg in OS.get_cmdline_user_args():
+		if arg.to_lower() in ["zh", "--zh", "zh_hans"]:
+			want = "zh"
+	if want == "zh":
+		SHOTS = SHOTS_ZH
 	DirAccess.make_dir_recursive_absolute(SHOTS)
+	Locale.set_locale(want, false)
 	await _tour()
 	print("tour done")
 	get_tree().quit()
@@ -113,6 +124,19 @@ func _tour() -> void:
 	level().pause_menu.open()
 	await _wait(0.35)
 	await _snap("17_pause")
+
+	# live language switch: press the LANGUAGE toggle inside the settings panel
+	await _boot(MENU)
+	var st := _current.get_node("SettingsPanel")
+	st.open()
+	await _wait(0.4)
+	await _snap("18_settings_before_toggle")
+	st.lang_toggle.pressed.emit()
+	await _wait(0.45)
+	await _snap("19_settings_after_toggle")
+	st.close()
+	await _wait(0.3)
+	await _snap("20_menu_after_toggle")
 
 
 func level() -> Level:

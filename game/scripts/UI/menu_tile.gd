@@ -25,6 +25,7 @@ func _ready() -> void:
 	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
 		add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	add_theme_color_override("font_color", Color(0, 0, 0, 0))
+	Locale.changed.connect(queue_redraw)
 	queue_redraw()
 
 
@@ -47,10 +48,10 @@ func _draw() -> void:
 	draw_string(
 		FONT,
 		Vector2(0.0, size.y - 7.0),
-		tile_label,
+		Locale.t(tile_label),
 		HORIZONTAL_ALIGNMENT_CENTER,
 		size.x,
-		8,
+		Locale.label_size(8),
 		TilePainter.CREAM
 	)
 

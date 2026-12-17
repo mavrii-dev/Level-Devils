@@ -24,6 +24,7 @@ func _ready() -> void:
 	await _test_fake_door()
 	await _test_spring_pad()
 	await _test_exit_sequence()
+	await _test_locale()
 	print("== %d checks, %d failures ==" % [checks, fails])
 	get_tree().quit(1 if fails > 0 else 0)
 
@@ -227,3 +228,53 @@ func _test_exit_sequence() -> void:
 	await _wait(2.4)
 	_check("room clear overlay appears", level.state == Level.STATE_COMPLETE and level.level_complete.visible, level.state)
 	_check("completion overlay shows a rank", level.level_complete.rank_label.text.begins_with("RANK"), level.level_complete.rank_label.text)
+
+
+func _test_locale() -> void:
+	var before := Locale.code()
+	Locale.set_locale("zh")
+	_check("zh: PLAY translates", Locale.t("PLAY") == "开始", Locale.t("PLAY"))
+	_check("zh: missing key falls back to source", Locale.t("__NOPE__") == "__NOPE__")
+	_check("zh: native name is 中文", Locale.native_name() == "中文", Locale.native_name())
+	_check("zh: format template fills args", Locale.fmt("ROOM %02d", [1]) == "房间 01", Locale.fmt("ROOM %02d", [1]))
+	_check("zh: time string keeps its digits", Locale.fmt("TIME      %s", ["00:12.3"]).contains("00:12.3"))
+	_check("zh: CJK detection", Locale.has_cjk("开始") and not Locale.has_cjk("PLAY"))
+
+	# every Chinese value in the table must be real Chinese ...
+	var bad: Array[String] = []
+	for key in Locale.ZH.keys():
+		if not Locale.has_cjk(String(Locale.ZH[key])):
+			bad.append(key)
+	_check("zh: every table value contains Chinese", bad.is_empty(), str(bad))
+
+	# ... and every glyph it needs must ship in the subset font
+	var cjk := load(Locale.CJK_FONT_PATH) as FontFile
+	_check("zh: subset font loads", cjk != null)
+	var missing := ""
+	if cjk != null:
+		for key in Locale.ZH.keys():
+			for ch in String(Locale.ZH[key]):
+				var c := ch.unicode_at(0)
+				if c > 127 and not cjk.has_char(c) and not missing.contains(ch):
+					missing += ch
+	_check("zh: subset font covers every table glyph", missing.is_empty(), "missing: " + missing)
+	_check("zh: Silkscreen falls back to the CJK face",
+		cjk != null and (load(UiStyle.FONT_REGULAR_PATH) as FontFile).fallbacks.has(cjk)
+		and (load(UiStyle.FONT_BOLD_PATH) as FontFile).fallbacks.has(cjk))
+
+	# 8 px Chinese is unreadable, so the live UI bumps any Chinese control to 12 px
+	var lbl := Label.new()
+	lbl.text = "PLAY"
+	lbl.add_theme_font_size_override("font_size", 8)
+	add_child(lbl)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check("zh: 8px label showing Chinese bumped to 12px",
+		lbl.get_theme_font_size("font_size") == Locale.CJK_MIN_SIZE, str(lbl.get_theme_font_size("font_size")))
+	Locale.set_locale("en")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check("en: label returns to 8px", lbl.get_theme_font_size("font_size") == 8, str(lbl.get_theme_font_size("font_size")))
+	_check("en: PLAY stays English", Locale.t("PLAY") == "PLAY", Locale.t("PLAY"))
+	lbl.queue_free()
+	Locale.set_locale(before)

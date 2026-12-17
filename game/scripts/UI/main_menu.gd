@@ -20,6 +20,7 @@ func _ready() -> void:
 	credits_button.pressed.connect(_on_credits_pressed)
 	quit_button.pressed.connect(_on_quit_pressed)
 	settings_panel.closed.connect(_on_panel_closed)
+	Locale.changed.connect(_refresh_record)
 	credits_panel.closed.connect(_on_panel_closed)
 	_refresh_record()
 	AudioManager.play_music("menu_theme")
@@ -28,10 +29,10 @@ func _ready() -> void:
 
 func _refresh_record() -> void:
 	if GameManager.best_deaths >= 0:
-		record_label.text = "BEST RUN  //  %d DEATHS  //  %s" % [GameManager.best_deaths, HUD.format_time(GameManager.best_time)]
+		record_label.text = Locale.fmt("BEST RUN  //  %d DEATHS  //  %s", [GameManager.best_deaths, HUD.format_time(GameManager.best_time)])
 		record_label.add_theme_color_override("font_color", TilePainter.RED_HOT)
 	else:
-		record_label.text = "NO RECORD YET  //  THE FLOOR IS WAITING"
+		record_label.text = Locale.t("NO RECORD YET  //  THE FLOOR IS WAITING")
 		record_label.add_theme_color_override("font_color", Color(TilePainter.RED, 0.75))
 
 

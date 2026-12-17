@@ -23,6 +23,7 @@ config/icon="res://assets/sprites/levil_devil/icon.png"
 
 AudioManager="*res://scripts/autoload/audio_manager.gd"
 GameManager="*res://scripts/autoload/game_manager.gd"
+Locale="*res://scripts/autoload/locale.gd"
 
 [display]
 

@@ -37,6 +37,7 @@ func _ready() -> void:
 	trigger_shape.shape = box
 	trigger.position = Vector2(0.0, -32.0)
 	trigger.area_entered.connect(_on_trigger_area_entered)
+	Locale.changed.connect(queue_redraw)
 	reset_trap()
 
 
@@ -55,7 +56,7 @@ func _draw() -> void:
 	draw_rect(Rect2(-27.0, -93.0, 54.0, 20.0), TilePainter.RED, true)
 	draw_rect(Rect2(-25.0, -91.0, 50.0, 16.0), TilePainter.CREAM, true)
 	var font := UiStyle.bold()
-	draw_string(font, Vector2(-25.0, -80.0), "EXIT", HORIZONTAL_ALIGNMENT_CENTER, 50.0, 8, TilePainter.RED.lerp(TilePainter.RED_HOT, pulse * 0.6))
+	draw_string(font, Vector2(-25.0, -80.0), Locale.t("EXIT"), HORIZONTAL_ALIGNMENT_CENTER, 50.0, Locale.label_size(8), TilePainter.RED.lerp(TilePainter.RED_HOT, pulse * 0.6))
 	# bouncing chevrons pointing down at the door
 	var bounce := roundf(sin(_anim_t * 6.0) * 2.0)
 	for i in 2:

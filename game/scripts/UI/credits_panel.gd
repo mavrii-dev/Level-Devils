@@ -17,8 +17,16 @@ func _ready() -> void:
 	theme = UiStyle.theme()
 	visible = false
 	_build_credits()
+	Locale.changed.connect(_rebuild_credits)
 	UiStyle.wire_buttons([back_button])
 	back_button.pressed.connect(close)
+
+
+func _rebuild_credits() -> void:
+	for child in content.get_children():
+		content.remove_child(child)
+		child.queue_free()
+	_build_credits()
 
 
 func _build_credits() -> void:
@@ -27,7 +35,7 @@ func _build_credits() -> void:
 	_section("SPRITE PACK")
 	_body("\"Levil Devil Assets\" by Eyoel Issayas. Free download from the author's official itch.io page: joel-tilet.itch.io/levil-devil-assets. That page does not publish explicit licence terms, so the pack is used with credit and gratitude. BAITFALL's logo, backgrounds, level layout and title are original and do not reuse the pack's scenes.")
 	_section("FONT")
-	_body("Silkscreen by Jason Kottke - SIL Open Font License 1.1. Full licence text ships in game/assets/fonts/OFL.txt.")
+	_body("Silkscreen by Jason Kottke and Fusion Pixel by TakWolf - both SIL Open Font License 1.1. Full licence texts ship in game/assets/fonts/.")
 	_section("AUDIO")
 	_body("All music and sound effects were synthesised for this project with Python and ffmpeg (see game/tools/audio).")
 	_section("THANKS")
@@ -35,13 +43,13 @@ func _build_credits() -> void:
 
 
 func _section(text: String) -> void:
-	var label := UiStyle.make_label(text, 8, TilePainter.RED, true)
+	var label := UiStyle.make_label(Locale.t(text), Locale.label_size(8), TilePainter.RED, true)
 	label.add_theme_constant_override("line_spacing", 2)
 	content.add_child(label)
 
 
 func _body(text: String) -> void:
-	var label := UiStyle.make_label(text, 8, TilePainter.INK)
+	var label := UiStyle.make_label(Locale.t(text), Locale.label_size(8), TilePainter.INK)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.custom_minimum_size = Vector2(350.0, 0.0)
 	label.add_theme_constant_override("line_spacing", 3)

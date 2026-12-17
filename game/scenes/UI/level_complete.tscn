@@ -76,9 +76,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.427451, 0.070588, 0.0, 1)
 theme_override_constants/line_spacing = 3
 theme_override_font_sizes/font_size = 12
-text = "TIME      00:00.0
-DEATHS    0
-CRUMBS    0 / 3"
+text = ""
 horizontal_alignment = 1
 
 [node name="Best" type="Label" parent="Root/Box/Margin/Layout"]

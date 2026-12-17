@@ -33,7 +33,7 @@ func _ready() -> void:
 func setup(level_number: int, level_title: String, total_coins: int) -> void:
 	deaths = 0
 	elapsed = 0.0
-	coins_label.text = "CRUMBS  0/%d" % total_coins
+	coins_label.text = Locale.fmt("CRUMBS  %d/%d", [0, total_coins])
 	coins_label.visible = false
 	_set_crumb_dots(0, total_coins)
 
@@ -57,7 +57,7 @@ func set_deaths(count: int, bump := false) -> void:
 
 func set_coins(count: int, total: int, bump := false) -> void:
 	# Kept as hidden text for tests / accessibility; the visible HUD uses dots.
-	coins_label.text = "CRUMBS  %d/%d" % [count, total]
+	coins_label.text = Locale.fmt("CRUMBS  %d/%d", [count, total])
 	_set_crumb_dots(count, total)
 	if bump and count > 0 and count <= crumbs.size():
 		var dot := crumbs[count - 1]

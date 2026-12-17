@@ -9,6 +9,7 @@ const STEP := 0.1
 
 @onready var dim: ColorRect = $Dim
 @onready var box: PanelContainer = $Box
+@onready var lang_toggle: Button = $Box/Margin/Layout/LangRow/Toggle
 @onready var music_value: Label = $Box/Margin/Layout/MusicRow/Value
 @onready var sfx_value: Label = $Box/Margin/Layout/SfxRow/Value
 @onready var shake_toggle: Button = $Box/Margin/Layout/ShakeRow/Toggle
@@ -25,7 +26,8 @@ var _open := false
 func _ready() -> void:
 	theme = UiStyle.theme()
 	visible = false
-	UiStyle.wire_buttons([music_minus, music_plus, sfx_minus, sfx_plus, shake_toggle, fullscreen_toggle, back_button])
+	UiStyle.wire_buttons([lang_toggle, music_minus, music_plus, sfx_minus, sfx_plus, shake_toggle, fullscreen_toggle, back_button])
+	lang_toggle.pressed.connect(_cycle_language)
 	music_minus.pressed.connect(func() -> void: _change_music(-STEP))
 	music_plus.pressed.connect(func() -> void: _change_music(STEP))
 	sfx_minus.pressed.connect(func() -> void: _change_sfx(-STEP))
@@ -67,10 +69,18 @@ func close() -> void:
 
 
 func refresh() -> void:
+	lang_toggle.text = Locale.native_name()
 	music_value.text = "%d%%" % int(roundf(GameManager.music_volume * 100.0))
 	sfx_value.text = "%d%%" % int(roundf(GameManager.sfx_volume * 100.0))
 	shake_toggle.text = "ON" if GameManager.screen_shake else "OFF"
 	fullscreen_toggle.text = "ON" if GameManager.fullscreen else "OFF"
+
+
+func _cycle_language() -> void:
+	AudioManager.play_sfx("ui_select", 0.0)
+	Locale.cycle_locale()
+	# the row labels re-translate themselves; the toggle shows the new language name
+	refresh()
 
 
 func _change_music(delta: float) -> void:

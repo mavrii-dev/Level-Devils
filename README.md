@@ -39,6 +39,22 @@ and integer-friendly nearest-neighbour filtering.
 
 Gamepad: left stick / d-pad to move, south button to jump, start to pause.
 
+### Languages
+
+The interface ships in **English** and **简体中文**. Open **OPTIONS → LANGUAGE**
+from the main menu to switch; translation is live, so every label on screen changes the
+moment you press it, and the choice is saved to `user://baitfall_settings.cfg`.
+
+How it works: the `Locale` autoload (`game/scripts/autoload/locale.gd`) holds the
+English → Chinese table in code and registers it with `TranslationServer`, so Godot's
+normal auto-translation covers every `.tscn` label with no extra wiring. Strings composed
+in script call `Locale.t()` / `Locale.fmt()`. Chinese glyphs come from a 49 KiB subset of
+the Fusion Pixel 12px typeface attached as a **fallback** to both Silkscreen faces, and
+any control showing Chinese is bumped from 8 px to the CJK grid's 12 px so it stays
+legible. To add or change Chinese text, edit the `ZH` table and re-run
+`python3 game/tools/fonts/build_cjk_font.py --source <fusion-pixel-12px-proportional-zh_hans.ttf>`
+so the subset keeps up with the new glyphs.
+
 ---
 
 ## What's in the room
@@ -66,6 +82,8 @@ only revealed on the results screen.
 - Coyote time (0.10 s) and jump buffering (0.12 s) so platforming is forgiving.
 - Variable jump height (releasing early cuts the jump).
 - Camera smoothing with a small shake on deaths, slams and the exit sequence.
+- The hero sprite mirrors to face the direction he is moving (the pack art is drawn
+  looking left, so it is flipped while heading right) and squashes/stretches on impact.
 - Deaths are quick: a pixel burst, a sound, a taunt, then a respawn at the last lit
   lantern in ~0.55 s with every temporary trap reset.
 - The results screen ranks your run (FLAWLESS → UNBREAKABLE) and remembers your best.
@@ -85,7 +103,8 @@ game/
     traps/               one scene per trap (spikes, crumble, saw, spring, ...)
     UI/                  HUD, pause, settings, credits, level complete
   scripts/
-    autoload/            AudioManager (pooled SFX + crossfaded music), GameManager (settings, transitions)
+    autoload/            AudioManager (pooled SFX + crossfaded music), GameManager (settings, transitions),
+                         Locale (English/中文 table, language switching, CJK font fallback)
     art/                 TilePainter (the whole palette), GroundBlock, Backdrop, CameraRig
     traps/               trap behaviour (all real nodes, collision shapes and signals)
     UI/                  screen + overlay controllers
@@ -95,14 +114,15 @@ game/
     sprites/on_amber/    recoloured copies of the pack sprites we use
     sprites/original/    our own sprites (logo, crumb, spikes, spring, saw)
     backgrounds/         flat room vignette
-    fonts/               Silkscreen + OFL licence
+    fonts/               Silkscreen + Fusion Pixel CJK subset + both OFL licences
     audio/               22 synthesised SFX + 2 music loops
     vendor/              the original asset-pack zip, unmodified
   tools/
     art/                 Python generators for every original sprite
     audio/               Python synthesiser for every sound and music loop
+    fonts/               CJK subset builder (locale.gd -> FusionPixel12-zh_hans.ttf)
   tests/
-    test_runner.tscn     37 automated gameplay checks
+    test_runner.tscn     50 automated gameplay + localisation checks
     bot_playthrough.tscn scripted full run of the level
     screenshot_*.tscn    visual QA harnesses (need a display)
 ```
@@ -128,10 +148,11 @@ godot --headless --path game res://tests/test_runner.tscn --quit-after 6000
 godot --headless --path game res://tests/bot_playthrough.tscn --quit-after 6000
 ```
 
-`test_runner` boots the level and asserts 37 behaviours: landing, movement, jump,
+`test_runner` boots the level and asserts 50 behaviours: landing, movement, jump,
 checkpoints, coins/HUD, pit death and respawn, pop spikes, crumbling platforms, the saw,
-the trapdoor, the crusher, the fake door, the spring→upper-ledge route, and the exit
-flee + completion overlay.
+the trapdoor, the crusher, the fake door, the spring→upper-ledge route, the exit
+flee + completion overlay, plus the Chinese locale (translations, format strings, every
+table glyph present in the subset font, and the 8 px → 12 px CJK size bump and restore).
 
 `bot_playthrough` drives the real input actions through the whole room and should report
 `VERDICT: COMPLETED` in roughly 17 seconds with zero deaths.
@@ -146,7 +167,12 @@ godot --path game res://tests/screenshot_tour.tscn    # every screen in one pass
 
 They write 640×360 PNGs to `/tmp/opencode/shots`. On a shared desktop use
 `xvfb-run -a --server-args="-screen 0 1280x720x24" godot ...` so real keypresses can't
-leak into the captures.
+leak into the captures. Append `-- zh` to `screenshot_tour.tscn` to run the whole tour in
+Chinese (`/tmp/opencode/shots_zh`); the tour also presses the LANGUAGE toggle in settings
+and captures the switch in both directions.
+
+Note: `test_runner` deliberately asks for one unknown key to prove the English fallback
+and the "missing zh string" warning, so a single such warning in the log is expected.
 
 ---
 

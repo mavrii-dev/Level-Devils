@@ -47,15 +47,15 @@ func present(stats: Dictionary) -> void:
 	var seconds: float = float(stats.get("time", 0.0))
 	var coins: int = int(stats.get("coins", 0))
 	var total_coins: int = int(stats.get("total_coins", 0))
-	rank_label.text = rank_for(deaths)
+	rank_label.text = Locale.t(rank_for(deaths))
 	var lines: Array[String] = []
-	lines.append("TIME      %s" % HUD.format_time(seconds))
-	lines.append("DEATHS    %d" % deaths)
+	lines.append(Locale.fmt("TIME      %s", [HUD.format_time(seconds)]))
+	lines.append(Locale.fmt("DEATHS    %d", [deaths]))
 	if total_coins > 0:
-		lines.append("CRUMBS    %d / %d" % [coins, total_coins])
+		lines.append(Locale.fmt("CRUMBS    %d / %d", [coins, total_coins]))
 	stats_label.text = "\n".join(lines)
 	if bool(stats.get("new_best", false)):
-		best_label.text = "NEW BEST RUN"
+		best_label.text = Locale.t("NEW BEST RUN")
 		best_label.visible = true
 	else:
 		best_label.visible = false

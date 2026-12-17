@@ -15,6 +15,8 @@ var music_volume := 0.8
 var sfx_volume := 0.9
 var screen_shake := true
 var fullscreen := false
+## UI language code ("en", "zh"); the Locale autoload owns the table itself.
+var locale := "en"
 
 ## Best run for the level: fewer deaths wins, then faster time.
 var best_deaths := -1
@@ -55,6 +57,7 @@ func load_settings() -> void:
 		sfx_volume = clampf(float(cfg.get_value("settings", "sfx_volume", sfx_volume)), 0.0, 1.0)
 		screen_shake = bool(cfg.get_value("settings", "screen_shake", screen_shake))
 		fullscreen = bool(cfg.get_value("settings", "fullscreen", fullscreen))
+		locale = String(cfg.get_value("settings", "locale", locale))
 		best_deaths = int(cfg.get_value("records", "best_deaths", best_deaths))
 		best_time = float(cfg.get_value("records", "best_time", best_time))
 	_apply_settings()
@@ -66,6 +69,7 @@ func save_settings() -> void:
 	cfg.set_value("settings", "sfx_volume", sfx_volume)
 	cfg.set_value("settings", "screen_shake", screen_shake)
 	cfg.set_value("settings", "fullscreen", fullscreen)
+	cfg.set_value("settings", "locale", locale)
 	cfg.set_value("records", "best_deaths", best_deaths)
 	cfg.set_value("records", "best_time", best_time)
 	cfg.save(SETTINGS_PATH)
@@ -94,6 +98,11 @@ func set_sfx_volume(v: float) -> void:
 
 func set_screen_shake(enabled: bool) -> void:
 	screen_shake = enabled
+	settings_changed.emit()
+
+
+func set_locale(code: String) -> void:
+	locale = code
 	settings_changed.emit()
 
 

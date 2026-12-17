@@ -46,7 +46,21 @@ palette, room layout and all writing are original to this project.
 - **Author:** Jason Kottke / The Silkscreen Project Authors
 - **Source:** <https://github.com/googlefonts/silkscreen>
 - **Licence:** SIL Open Font License 1.1 — full text at `game/assets/fonts/OFL.txt`
-- **Used for:** all in-game and menu text (Regular and Bold).
+- **Used for:** all Latin in-game and menu text (Regular and Bold).
+
+## Font — Fusion Pixel (Chinese fallback)
+
+- **Author:** TakWolf and the Fusion Pixel Font contributors
+- **Source:** <https://github.com/TakWolf/fusion-pixel-font> (release 2026.11.10,
+  12 px proportional, `fusion-pixel-12px-proportional-zh_hans.ttf`)
+- **Licence:** SIL Open Font License 1.1 — full text at
+  `game/assets/fonts/OFL-FusionPixel.txt`
+- **Used for:** Chinese glyphs only, attached as a fallback behind Silkscreen when the
+  language is set to 中文. The shipped file `game/assets/fonts/FusionPixel12-zh_hans.ttf`
+  is a 49 KiB subset containing the printable ASCII range plus exactly the ~330 Chinese
+  characters used by the game's translation table; it is regenerated from the upstream
+  TTF by `game/tools/fonts/build_cjk_font.py`. The full 7 MB upstream font is not
+  vendored.
 
 ---
 

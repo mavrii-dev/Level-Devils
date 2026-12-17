@@ -80,7 +80,7 @@ func _ready() -> void:
 	level_complete.menu_requested.connect(_on_menu_requested)
 
 	hud.setup(level_number, level_title, total_coins)
-	hud.show_title_card("ROOM %02d" % level_number, level_title)
+	hud.show_title_card(Locale.fmt("ROOM %02d", [level_number]), Locale.t(level_title))
 	AudioManager.play_music("level_theme")
 
 
@@ -106,7 +106,7 @@ func _on_player_died(pos: Vector2) -> void:
 	_seq += 1
 	deaths += 1
 	hud.set_deaths(deaths, true)
-	hud.show_quip(QUIPS[(deaths - 1) % QUIPS.size()])
+	hud.show_quip(Locale.t(QUIPS[(deaths - 1) % QUIPS.size()]))
 	AudioManager.play_sfx("death", 0.03)
 	player.camera.shake(5.0, 0.28)
 	var mid := pos + Vector2(0.0, -24.0)
@@ -142,7 +142,7 @@ func _on_checkpoint_activated(cp: Checkpoint) -> void:
 	var target := cp.respawn_position()
 	if target.x > respawn_point.x + 0.5:
 		respawn_point = target
-		hud.show_toast("CHECKPOINT", TilePainter.TEAL_BRIGHT)
+		hud.show_toast(Locale.t("CHECKPOINT"), TilePainter.TEAL_BRIGHT)
 
 
 func _on_coin_collected(coin: Coin) -> void:
@@ -165,7 +165,7 @@ func _on_door_reached() -> void:
 	AudioManager.play_sfx("door_open", 0.0)
 	AudioManager.play_sfx("complete", 0.0, -2.0)
 	player.camera.shake(2.5, 0.25)
-	hud.show_toast("ROOM CLEAR", TilePainter.ORANGE_PALE)
+	hud.show_toast(Locale.t("ROOM CLEAR"), TilePainter.ORANGE_PALE)
 	PixelBurst.spawn(fx, door.global_position + Vector2(0.0, -40.0), TilePainter.TEAL_BRIGHT, 18, 150.0, 3, 0.6, 220.0, Vector2.UP, 360.0)
 	PixelBurst.spawn(fx, door.global_position + Vector2(0.0, -40.0), TilePainter.CREAM, 12, 120.0, 2, 0.55, 260.0, Vector2.UP, 360.0)
 	# walk into the door (max ~0.75 s)

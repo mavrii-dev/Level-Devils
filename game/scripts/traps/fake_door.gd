@@ -32,18 +32,24 @@ func _ready() -> void:
 	trigger.position = trigger_zone.position + trigger_zone.size * 0.5
 	trigger.area_entered.connect(_on_trigger_area_entered)
 	_build_taunt_label()
+	Locale.changed.connect(_on_locale_changed)
 	reset_trap()
+
+
+func _on_locale_changed() -> void:
+	_taunt_label.text = Locale.t("NOT TODAY >>")
+	_taunt_label.add_theme_font_size_override("font_size", Locale.label_size(16))
 
 
 func _build_taunt_label() -> void:
 	_taunt_label = Label.new()
 	_taunt_label.name = "Taunt"
-	_taunt_label.text = "NOT TODAY >>"
+	_taunt_label.text = Locale.t("NOT TODAY >>")
 	_taunt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_taunt_label.position = Vector2(-110, -130)
 	_taunt_label.size = Vector2(220, 20)
 	_taunt_label.add_theme_font_override("font", UiStyle.bold())
-	_taunt_label.add_theme_font_size_override("font_size", 16)
+	_taunt_label.add_theme_font_size_override("font_size", Locale.label_size(16))
 	_taunt_label.add_theme_color_override("font_color", TilePainter.ORANGE_HOT)
 	_taunt_label.add_theme_color_override("font_outline_color", TilePainter.INK)
 	_taunt_label.add_theme_constant_override("outline_size", 6)
