@@ -7,7 +7,11 @@ signal settings_changed
 const SETTINGS_PATH := "user://baitfall_settings.cfg"
 const SCENE_INTRO := "res://scenes/intro.tscn"
 const SCENE_MENU := "res://scenes/main_menu.tscn"
-const SCENE_LEVEL := "res://scenes/level_01.tscn"
+## Rooms in play order. `title` is the English source string; Locale translates it.
+const LEVELS := [
+	{"scene": "res://scenes/level_01.tscn", "title": "House Rules"},
+	{"scene": "res://scenes/level_02.tscn", "title": "Second Thoughts"},
+]
 
 const FADE_COLOR := Color("2a0800")
 
@@ -18,9 +22,8 @@ var fullscreen := false
 ## UI language code ("en", "zh"); the Locale autoload owns the table itself.
 var locale := "en"
 
-## Best run for the level: fewer deaths wins, then faster time.
-var best_deaths := -1
-var best_time := 0.0
+## Best run per room, keyed by room number: fewer deaths wins, then faster time.
+var records := {}
 
 var _fade_layer: CanvasLayer
 var _fade_rect: ColorRect
@@ -58,9 +61,29 @@ func load_settings() -> void:
 		screen_shake = bool(cfg.get_value("settings", "screen_shake", screen_shake))
 		fullscreen = bool(cfg.get_value("settings", "fullscreen", fullscreen))
 		locale = String(cfg.get_value("settings", "locale", locale))
-		best_deaths = int(cfg.get_value("records", "best_deaths", best_deaths))
-		best_time = float(cfg.get_value("records", "best_time", best_time))
+		records = _read_records(cfg)
 	_apply_settings()
+
+
+## Read per-room records from a config, migrating a Room 01-only save from before
+## Room 02 existed (`best_deaths` / `best_time`) into Room 01's record.
+func _read_records(cfg: ConfigFile) -> Dictionary:
+	var out := {}
+	for level_number in range(1, LEVELS.size() + 1):
+		var prefix := "level_%d_" % level_number
+		if cfg.has_section_key("records", prefix + "deaths"):
+			out[level_number] = {
+				"deaths": int(cfg.get_value("records", prefix + "deaths", 0)),
+				"time": float(cfg.get_value("records", prefix + "time", 0.0)),
+			}
+	if not out.has(1) and cfg.has_section_key("records", "best_deaths"):
+		var legacy_deaths := int(cfg.get_value("records", "best_deaths", -1))
+		if legacy_deaths >= 0:
+			out[1] = {
+				"deaths": legacy_deaths,
+				"time": float(cfg.get_value("records", "best_time", 0.0)),
+			}
+	return out
 
 
 func save_settings() -> void:
@@ -70,8 +93,11 @@ func save_settings() -> void:
 	cfg.set_value("settings", "screen_shake", screen_shake)
 	cfg.set_value("settings", "fullscreen", fullscreen)
 	cfg.set_value("settings", "locale", locale)
-	cfg.set_value("records", "best_deaths", best_deaths)
-	cfg.set_value("records", "best_time", best_time)
+	for level_number in records.keys():
+		var prefix := "level_%d_" % int(level_number)
+		var rec: Dictionary = records[level_number]
+		cfg.set_value("records", prefix + "deaths", int(rec["deaths"]))
+		cfg.set_value("records", prefix + "time", float(rec["time"]))
 	cfg.save(SETTINGS_PATH)
 
 
@@ -112,12 +138,55 @@ func set_fullscreen(enabled: bool) -> void:
 	settings_changed.emit()
 
 
-## Record a finished run. Returns true when it beats the stored best.
-func submit_result(deaths: int, seconds: float) -> bool:
-	var is_best := best_deaths < 0 or deaths < best_deaths or (deaths == best_deaths and seconds < best_time)
+# ------------------------------------------------------------------ rooms ----
+func level_count() -> int:
+	return LEVELS.size()
+
+
+func level_scene(level_number: int) -> String:
+	if level_number < 1 or level_number > LEVELS.size():
+		return ""
+	return String(LEVELS[level_number - 1]["scene"])
+
+
+func level_title(level_number: int) -> String:
+	if level_number < 1 or level_number > LEVELS.size():
+		return ""
+	return String(LEVELS[level_number - 1]["title"])
+
+
+func has_next_level(level_number: int) -> bool:
+	return level_number >= 1 and level_number < LEVELS.size()
+
+
+func has_record(level_number: int) -> bool:
+	return records.has(level_number)
+
+
+func best_deaths_for(level_number: int) -> int:
+	if not records.has(level_number):
+		return -1
+	return int(records[level_number]["deaths"])
+
+
+func best_time_for(level_number: int) -> float:
+	if not records.has(level_number):
+		return 0.0
+	return float(records[level_number]["time"])
+
+
+func rooms_cleared() -> int:
+	return records.size()
+
+
+## Record a finished run for a room. Returns true when it beats the stored best.
+func submit_result(level_number: int, deaths: int, seconds: float) -> bool:
+	var is_best := not records.has(level_number)
+	if not is_best:
+		var prev: Dictionary = records[level_number]
+		is_best = deaths < int(prev["deaths"]) or (deaths == int(prev["deaths"]) and seconds < float(prev["time"]))
 	if is_best:
-		best_deaths = deaths
-		best_time = seconds
+		records[level_number] = {"deaths": deaths, "time": seconds}
 		save_settings()
 	return is_best
 

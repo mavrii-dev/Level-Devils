@@ -1,13 +1,14 @@
 class_name Level
 extends Node2D
-## Level 01 "House Rules". Owns the game flow: HUD, pause, death/respawn, trap resets,
-## checkpoints, coins and the exit-door celebration.
+## Shared room controller (Level 01 "House Rules", Level 02 "Second Thoughts").
+## Owns the game flow: HUD, pause, death/respawn, trap resets, checkpoints, coins
+## and the exit-door celebration. Each room scene sets the exported metadata below.
 ##
 ## Coordinates: the level root sits at (0,0) and the camera never scrolls vertically,
 ## so world positions == screen positions + camera offset. FX nodes live under $FX at
 ## the origin, meaning their local coordinates are world coordinates too.
 
-const QUIPS: Array[String] = [
+const QUIPS_ROOM_1: Array[String] = [
 	"OUCH.",
 	"THE FLOOR LIED.",
 	"AGAIN?",
@@ -17,6 +18,18 @@ const QUIPS: Array[String] = [
 	"SO CLOSE.",
 	"IT'S NOT PERSONAL.",
 	"HAVE YOU TRIED JUMPING?",
+]
+
+const QUIPS_ROOM_2: Array[String] = [
+	"THAT LANTERN WAS A LIAR.",
+	"CHECKPOINTS HAVE TRUST ISSUES TOO.",
+	"THE SECOND ROOM IS RUDER.",
+	"YOU SAW IT COMING. DIDN'T YOU?",
+	"THE FLOOR TOOK NOTES.",
+	"PERSISTENCE IS A TRAP TOO.",
+	"ONE MORE ROOM WOULD BE WORSE.",
+	"ALMOST. AGAIN.",
+	"IT'S STILL NOT PERSONAL.",
 ]
 
 const STATE_PLAYING := "playing"
@@ -77,6 +90,7 @@ func _ready() -> void:
 	pause_menu.restart_requested.connect(_on_restart_requested)
 	pause_menu.menu_requested.connect(_on_menu_requested)
 	level_complete.restart_requested.connect(_on_restart_requested)
+	level_complete.next_requested.connect(_on_next_requested)
 	level_complete.menu_requested.connect(_on_menu_requested)
 
 	hud.setup(level_number, level_title, total_coins)
@@ -106,7 +120,8 @@ func _on_player_died(pos: Vector2) -> void:
 	_seq += 1
 	deaths += 1
 	hud.set_deaths(deaths, true)
-	hud.show_quip(Locale.t(QUIPS[(deaths - 1) % QUIPS.size()]))
+	var quips: Array[String] = QUIPS_ROOM_2 if level_number >= 2 else QUIPS_ROOM_1
+	hud.show_quip(Locale.t(quips[(deaths - 1) % quips.size()]))
 	AudioManager.play_sfx("death", 0.03)
 	player.camera.shake(5.0, 0.28)
 	var mid := pos + Vector2(0.0, -24.0)
@@ -185,13 +200,14 @@ func _on_door_reached() -> void:
 		return
 	state = STATE_COMPLETE
 	AudioManager.stop_music(1.2)
-	var new_best := GameManager.submit_result(deaths, elapsed)
+	var new_best := GameManager.submit_result(level_number, deaths, elapsed)
 	level_complete.present({
 		"deaths": deaths,
 		"time": elapsed,
 		"coins": coins_collected,
 		"total_coins": total_coins,
 		"new_best": new_best,
+		"has_next": GameManager.has_next_level(level_number),
 	})
 
 
@@ -200,7 +216,12 @@ func _on_restart_requested() -> void:
 	if state == STATE_COMPLETE:
 		# play again resets the run; keep the completion overlay from re-triggering
 		pass
-	GameManager.change_scene(GameManager.SCENE_LEVEL)
+	GameManager.change_scene(GameManager.level_scene(level_number))
+
+
+func _on_next_requested() -> void:
+	if GameManager.has_next_level(level_number):
+		GameManager.change_scene(GameManager.level_scene(level_number + 1))
 
 
 func _on_menu_requested() -> void:

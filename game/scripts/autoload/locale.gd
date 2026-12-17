@@ -36,7 +36,14 @@ const ZH := {
 	"QUIT": "退出",
 	"NO RECORD YET  //  THE FLOOR IS WAITING": "暂无记录  //  地板正等着你",
 	"BEST RUN  //  %d DEATHS  //  %s": "最佳记录  //  死亡 %d 次  //  %s",
-	"V1.0  //  ONE ROOM. MANY BETRAYALS.": "V1.0  //  一个房间。无数背叛。",
+	"V1.1  //  TWO ROOMS. MANY BETRAYALS.": "V1.1  //  两个房间。无数背叛。",
+	"ROOMS": "房间",
+	"EVERY DOOR REMEMBERS YOU.": "每一扇门都记得你。",
+	"ENTER": "进入",
+	"ROOM %02d  //  %s": "房间 %02d  //  %s",
+	"BEST  //  %d DEATHS  //  %s": "最佳  //  死亡 %d 次  //  %s",
+	"NO RECORD YET": "暂无记录",
+	"ROOMS CLEARED  //  %d / %d": "已通过房间  //  %d / %d",
 
 	# -------------------------------------------------------------- settings ----
 	"SETTINGS": "设置",
@@ -57,8 +64,8 @@ const ZH := {
 	"FONT": "字体",
 	"AUDIO": "音频",
 	"THANKS": "致谢",
-	"BAITFALL - an original one-room trap platformer. Design, code, art direction and sound by the BAITFALL project. Built with Godot Engine 4.7.2 (MIT licence).":
-		"《BAITFALL》是一款原创的单房间陷阱平台游戏。设计、程序、美术方向与音效均由 BAITFALL 项目完成。使用 Godot Engine 4.7.2（MIT 许可）构建。",
+	"BAITFALL - an original two-room trap platformer. Design, code, art direction and sound by the BAITFALL project. Built with Godot Engine 4.7.2 (MIT licence).":
+		"《BAITFALL》是一款原创的双房间陷阱平台游戏。设计、程序、美术方向与音效均由 BAITFALL 项目完成。使用 Godot Engine 4.7.2（MIT 许可）构建。",
 	"\"Levil Devil Assets\" by Eyoel Issayas. Free download from the author's official itch.io page: joel-tilet.itch.io/levil-devil-assets. That page does not publish explicit licence terms, so the pack is used with credit and gratitude. BAITFALL's logo, backgrounds, level layout and title are original and do not reuse the pack's scenes.":
 		"《Levil Devil Assets》由 Eyoel Issayas 制作，可从作者官方 itch.io 页面（joel-tilet.itch.io/levil-devil-assets）免费下载。该页面未公布明确的许可条款，因此本作在使用时注明作者并致以谢意。BAITFALL 的标志、背景、关卡布局与标题均为原创，未沿用素材包中的场景。",
 	"Silkscreen by Jason Kottke and Fusion Pixel by TakWolf - both SIL Open Font License 1.1. Full licence texts ship in game/assets/fonts/.":
@@ -80,6 +87,7 @@ const ZH := {
 	"ROOM 01": "房间 01",
 	"HOUSE RULES": "这里的规矩",
 	"House Rules": "这里的规矩",
+	"Second Thoughts": "三思而行",
 	"CHECKPOINT": "存档点",
 	"ROOM CLEAR": "房间通过",
 	"CRUMBS  %d/%d": "碎屑  %d/%d",
@@ -98,6 +106,15 @@ const ZH := {
 	"SO CLOSE.": "就差一点。",
 	"IT'S NOT PERSONAL.": "这不是针对你。",
 	"HAVE YOU TRIED JUMPING?": "你试过跳吗？",
+	"THAT LANTERN WAS A LIAR.": "那盏灯在撒谎。",
+	"CHECKPOINTS HAVE TRUST ISSUES TOO.": "存档点也有信任危机。",
+	"THE SECOND ROOM IS RUDER.": "第二个房间更没礼貌。",
+	"YOU SAW IT COMING. DIDN'T YOU?": "你早就看到了，对吧？",
+	"THE FLOOR TOOK NOTES.": "地板做了笔记。",
+	"PERSISTENCE IS A TRAP TOO.": "坚持也是一种陷阱。",
+	"ONE MORE ROOM WOULD BE WORSE.": "再来一个房间会更糟。",
+	"ALMOST. AGAIN.": "差一点。再来。",
+	"IT'S STILL NOT PERSONAL.": "依然不是针对你。",
 
 	# --------------------------------------------------------------- results ----
 	"THE HOUSE LETS YOU GO. FOR NOW.": "房子放你走了。暂时。",
@@ -110,7 +127,9 @@ const ZH := {
 	"DEATHS    %d": "死亡：%d",
 	"CRUMBS    %d / %d": "碎屑：%d / %d",
 	"NEW BEST RUN": "新的最佳记录",
+	"NEXT ROOM": "下一个房间",
 	"PLAY AGAIN": "再来一次",
+	"ANOTHER ROOM IS WAITING. IT HEARD YOU.": "另一个房间在等你。它听见了。",
 }
 
 var _sizes_ready := false

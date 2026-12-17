@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/UI/main_menu.gd" id="1_menu"]
 [ext_resource type="Script" path="res://scripts/art/backdrop.gd" id="2_backdrop"]
@@ -8,6 +8,7 @@
 [ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Bold.ttf" id="6_bold"]
 [ext_resource type="PackedScene" path="res://scenes/UI/settings_panel.tscn" id="7_settings"]
 [ext_resource type="PackedScene" path="res://scenes/UI/credits_panel.tscn" id="8_credits"]
+[ext_resource type="PackedScene" path="res://scenes/UI/rooms_panel.tscn" id="9_rooms"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -63,18 +64,26 @@ offset_left = 56.0
 offset_top = 158.0
 offset_right = 584.0
 offset_bottom = 280.0
-theme_override_constants/separation = 16
+theme_override_constants/separation = 12
 
 [node name="PlayTile" type="Button" parent="Menu"]
-custom_minimum_size = Vector2(120, 118)
+custom_minimum_size = Vector2(88, 118)
 layout_mode = 2
 size_flags_horizontal = 3
 script = ExtResource("4_tile")
 kind = "play"
 tile_label = "PLAY"
 
+[node name="RoomsTile" type="Button" parent="Menu"]
+custom_minimum_size = Vector2(88, 118)
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("4_tile")
+kind = "rooms"
+tile_label = "ROOMS"
+
 [node name="SettingsTile" type="Button" parent="Menu"]
-custom_minimum_size = Vector2(120, 118)
+custom_minimum_size = Vector2(88, 118)
 layout_mode = 2
 size_flags_horizontal = 3
 script = ExtResource("4_tile")
@@ -82,7 +91,7 @@ kind = "settings"
 tile_label = "OPTIONS"
 
 [node name="CreditsTile" type="Button" parent="Menu"]
-custom_minimum_size = Vector2(120, 118)
+custom_minimum_size = Vector2(88, 118)
 layout_mode = 2
 size_flags_horizontal = 3
 script = ExtResource("4_tile")
@@ -90,7 +99,7 @@ kind = "credits"
 tile_label = "CREDITS"
 
 [node name="QuitTile" type="Button" parent="Menu"]
-custom_minimum_size = Vector2(120, 118)
+custom_minimum_size = Vector2(88, 118)
 layout_mode = 2
 size_flags_horizontal = 3
 script = ExtResource("4_tile")
@@ -118,9 +127,11 @@ offset_bottom = 354.0
 theme_override_colors/font_color = Color(0.427451, 0.070588, 0.0, 0.7)
 theme_override_fonts/font = ExtResource("6_bold")
 theme_override_font_sizes/font_size = 8
-text = "V1.0  //  ONE ROOM. MANY BETRAYALS."
+text = "V1.1  //  TWO ROOMS. MANY BETRAYALS."
 horizontal_alignment = 1
 
 [node name="SettingsPanel" parent="." instance=ExtResource("7_settings")]
 
 [node name="CreditsPanel" parent="." instance=ExtResource("8_credits")]
+
+[node name="RoomsPanel" parent="." instance=ExtResource("9_rooms")]

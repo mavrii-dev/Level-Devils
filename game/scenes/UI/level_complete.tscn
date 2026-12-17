@@ -29,9 +29,9 @@ mouse_filter = 2
 [node name="Box" type="PanelContainer" parent="Root"]
 layout_mode = 0
 offset_left = 190.0
-offset_top = 42.0
+offset_top = 20.0
 offset_right = 450.0
-offset_bottom = 316.0
+offset_bottom = 328.0
 
 [node name="Margin" type="MarginContainer" parent="Root/Box"]
 layout_mode = 2
@@ -94,6 +94,12 @@ layout_mode = 2
 [node name="Buttons" type="VBoxContainer" parent="Root/Box/Margin/Layout"]
 layout_mode = 2
 theme_override_constants/separation = 5
+
+[node name="NextRoomButton" type="Button" parent="Root/Box/Margin/Layout/Buttons"]
+visible = false
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+text = "NEXT ROOM"
 
 [node name="PlayAgainButton" type="Button" parent="Root/Box/Margin/Layout/Buttons"]
 custom_minimum_size = Vector2(0, 28)

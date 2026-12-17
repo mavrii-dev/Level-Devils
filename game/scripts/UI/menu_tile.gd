@@ -5,7 +5,7 @@ extends Button
 
 const FONT := preload("res://assets/fonts/Silkscreen-Bold.ttf")
 
-@export var kind := "play"        # play | settings | credits | quit
+@export var kind := "play"        # play | rooms | settings | credits | quit
 @export var tile_label := "PLAY"
 @export var accent := TilePainter.RED
 
@@ -68,6 +68,19 @@ func _draw_icon(body: Rect2) -> void:
 			])
 			draw_colored_polygon(pts, red)
 			draw_polyline(PackedVector2Array([pts[0], pts[1], pts[2], pts[0]]), TilePainter.RED_DEEP, 2.0)
+		"rooms":
+			# two by two little doorways: one of them is lying to you
+			for i in 4:
+				var rx := c.x - 13.0 + float(i % 2) * 14.0
+				var ry := c.y - 13.0 + float(i / 2) * 14.0
+				draw_rect(Rect2(rx, ry, 12.0, 12.0), red, true)
+				if i == 3:
+					# the fake one: hollow, with a tiny taunt notch
+					draw_rect(Rect2(rx + 3.0, ry + 4.0, 6.0, 5.0), TilePainter.BLOCK, true)
+					draw_rect(Rect2(rx + 5.0, ry + 6.0, 2.0, 3.0), red, true)
+				else:
+					draw_rect(Rect2(rx + 3.0, ry + 3.0, 6.0, 6.0), TilePainter.BLOCK, true)
+					draw_rect(Rect2(rx + 3.0, ry + 3.0, 6.0, 2.0), TilePainter.BLOCK_HI, true)
 		"settings":
 			# three sliders with chunky knobs
 			for i in 3:

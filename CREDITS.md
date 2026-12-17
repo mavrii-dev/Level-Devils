@@ -57,7 +57,7 @@ palette, room layout and all writing are original to this project.
   `game/assets/fonts/OFL-FusionPixel.txt`
 - **Used for:** Chinese glyphs only, attached as a fallback behind Silkscreen when the
   language is set to 中文. The shipped file `game/assets/fonts/FusionPixel12-zh_hans.ttf`
-  is a 49 KiB subset containing the printable ASCII range plus exactly the ~330 Chinese
+  is a 55 KiB subset containing the printable ASCII range plus exactly the Chinese
   characters used by the game's translation table; it is regenerated from the upstream
   TTF by `game/tools/fonts/build_cjk_font.py`. The full 7 MB upstream font is not
   vendored.

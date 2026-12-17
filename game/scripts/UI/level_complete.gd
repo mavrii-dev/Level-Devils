@@ -3,14 +3,17 @@ extends CanvasLayer
 ## "ROOM CLEAR" overlay shown after the exit-door sequence.
 
 signal restart_requested
+signal next_requested
 signal menu_requested
 
 @onready var root: Control = $Root
 @onready var box: PanelContainer = $Root/Box
 @onready var title_label: Label = $Root/Box/Margin/Layout/Title
+@onready var sub_label: Label = $Root/Box/Margin/Layout/Sub
 @onready var rank_label: Label = $Root/Box/Margin/Layout/Rank
 @onready var stats_label: Label = $Root/Box/Margin/Layout/Stats
 @onready var best_label: Label = $Root/Box/Margin/Layout/Best
+@onready var next_button: Button = $Root/Box/Margin/Layout/Buttons/NextRoomButton
 @onready var play_again_button: Button = $Root/Box/Margin/Layout/Buttons/PlayAgainButton
 @onready var menu_button: Button = $Root/Box/Margin/Layout/Buttons/MenuButton
 
@@ -21,7 +24,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 	root.theme = UiStyle.theme()
-	UiStyle.wire_buttons([play_again_button, menu_button])
+	UiStyle.wire_buttons([next_button, play_again_button, menu_button])
+	next_button.pressed.connect(_on_next)
 	play_again_button.pressed.connect(_on_play_again)
 	menu_button.pressed.connect(_on_menu)
 
@@ -59,6 +63,9 @@ func present(stats: Dictionary) -> void:
 		best_label.visible = true
 	else:
 		best_label.visible = false
+	var has_next := bool(stats.get("has_next", false))
+	next_button.visible = has_next
+	sub_label.text = Locale.t("ANOTHER ROOM IS WAITING. IT HEARD YOU." if has_next else "THE HOUSE LETS YOU GO. FOR NOW.")
 	visible = true
 	root.modulate.a = 0.0
 	box.pivot_offset = box.size * 0.5
@@ -68,7 +75,15 @@ func present(stats: Dictionary) -> void:
 	tw.tween_property(root, "modulate:a", 1.0, 0.25)
 	tw.tween_property(box, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	await get_tree().process_frame
-	play_again_button.grab_focus()
+	if has_next:
+		next_button.grab_focus()
+	else:
+		play_again_button.grab_focus()
+
+
+func _on_next() -> void:
+	AudioManager.play_sfx("ui_select", 0.0)
+	next_requested.emit()
 
 
 func _on_play_again() -> void:
