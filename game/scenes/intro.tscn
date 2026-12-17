@@ -63,13 +63,14 @@ visible_ratio = 0.0
 [node name="SkipLabel" type="Label" parent="."]
 layout_mode = 0
 offset_left = 380.0
-offset_top = 342.0
+offset_top = 308.0
 offset_right = 626.0
-offset_bottom = 354.0
-theme_override_colors/font_color = Color(0.658824, 0.415686, 0.011765, 1)
+offset_bottom = 328.0
+theme_override_colors/font_color = Color(1, 0.917647, 0.713725, 1)
 theme_override_font_sizes/font_size = 8
 text = "PRESS ANY KEY TO SKIP"
 horizontal_alignment = 2
+vertical_alignment = 2
 
 [node name="FadeRect" type="ColorRect" parent="."]
 layout_mode = 3

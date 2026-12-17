@@ -164,7 +164,8 @@ func _draw_stage() -> void:
 	# waiting spikes at the bottom of the pit
 	for i in 8:
 		var sx := -12.0 + float(i) * 90.0
-		stage.draw_texture_rect(_spikes_tex, Rect2(sx, 318.0, 90.0, 64.0), false)
+		var sh := float(_spikes_tex.get_height())
+		stage.draw_texture_rect(_spikes_tex, Rect2(sx, 360.0 - sh, 90.0, sh), false)
 
 	# bridge tiles
 	for tile in _tiles:
@@ -215,5 +216,7 @@ func _draw_hero() -> void:
 	# tiny drop shadow while still standing on the bridge
 	if _t < T_HERO_FALL:
 		stage.draw_rect(Rect2(feet.x - 9.0, FLOOR_TOP + 2.0, 18.0, 2.0), Color(0.0, 0.0, 0.0, 0.25), true)
-	var rect := Rect2(feet.x - 10.0, feet.y - 32.0, 20.0, 32.0)
-	stage.draw_texture_rect_region(_player_tex, rect, src)
+	# the pack silhouette is drawn facing left; mirror it so the hero looks the way he falls
+	stage.draw_set_transform(Vector2(feet.x, feet.y), 0.0, Vector2(-1.0, 1.0))
+	stage.draw_texture_rect_region(_player_tex, Rect2(-10.0, -32.0, 20.0, 32.0), src)
+	stage.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

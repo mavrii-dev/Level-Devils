@@ -185,6 +185,12 @@ func _process(delta: float) -> void:
 	sprite.scale = _squash
 
 
+## The pack's silhouette is drawn looking to the LEFT (straight back on the right,
+## arm and leading foot on the left), so facing right means flipping it.
+func _apply_facing() -> void:
+	sprite.flip_h = facing > 0
+
+
 func _animate_frames(delta: float) -> void:
 	if not alive:
 		return
@@ -197,7 +203,7 @@ func _animate_frames(delta: float) -> void:
 		else:
 			sprite.frame = 0
 			_anim_time = 0.0
-	sprite.flip_h = facing < 0
+	_apply_facing()
 
 
 # ------------------------------------------------------------ life & death ----
@@ -253,8 +259,8 @@ func revive_at(pos: Vector2) -> void:
 	if _spawn_tween and _spawn_tween.is_valid():
 		_spawn_tween.kill()
 	sprite.visible = true
-	sprite.flip_h = false
 	sprite.frame = 0
+	_apply_facing()
 	sprite.modulate = Color(1.5, 1.5, 1.5, 0.0)
 	_spawn_tween = create_tween()
 	_spawn_tween.tween_property(sprite, "modulate", Color(1, 1, 1, 1), 0.22)
