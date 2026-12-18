@@ -48,7 +48,7 @@ const STATE_COMPLETE := "complete"
 
 @export var level_number := 1
 @export var level_title := "House Rules"
-@export var respawn_delay := 0.55
+@export var respawn_delay := 0.48
 @export var kill_y := 380.0
 ## Camera limits / level rectangle in world pixels (x, y, width, height).
 @export var bounds := Rect2(0, 0, 3856, 360)
@@ -71,6 +71,7 @@ var _seq := 0
 
 
 func _ready() -> void:
+	add_to_group("levels")
 	respawn_point = spawn_point.position
 	player.global_position = respawn_point
 
@@ -90,6 +91,8 @@ func _ready() -> void:
 		if trap.has_signal("triggered"):
 			trap.triggered.connect(_on_trap_triggered)
 	for cp in get_tree().get_nodes_in_group("checkpoints"):
+		cp.activated.connect(_on_checkpoint_activated)
+	for cp in get_tree().get_nodes_in_group("bonus_checkpoints"):
 		cp.activated.connect(_on_checkpoint_activated)
 	var coins := get_tree().get_nodes_in_group("coins")
 	total_coins = coins.size()
@@ -149,6 +152,7 @@ func _on_player_died(pos: Vector2) -> void:
 	for trap in get_tree().get_nodes_in_group("traps"):
 		trap.reset_trap()
 	player.revive_at(respawn_point)
+	PixelBurst.spawn(fx, respawn_point + Vector2(0.0, -24.0), TilePainter.CREAM, 10, 90.0, 2, 0.35, -120.0, Vector2.UP, 180.0)
 	state = STATE_PLAYING
 
 
@@ -166,8 +170,8 @@ func _on_trap_triggered(pos: Vector2, shake: float) -> void:
 
 
 # ------------------------------------------------------------ collectibles ----
-func _on_checkpoint_activated(cp: Checkpoint) -> void:
-	var target := cp.respawn_position()
+func _on_checkpoint_activated(cp: Node) -> void:
+	var target: Vector2 = cp.respawn_position()
 	if target.x > respawn_point.x + 0.5:
 		respawn_point = target
 		hud.show_toast(Locale.t("CHECKPOINT"), TilePainter.TEAL_BRIGHT)

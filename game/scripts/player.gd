@@ -28,6 +28,10 @@ var control_enabled := true
 ## When true the player auto-walks right (used by the exit-door sequence).
 var forced_walk := false
 var facing := 1
+## 1 = normal gravity (down), -1 = flipped gravity (up).
+var gravity_dir := 1.0
+## Horizontal input reversed by a ControlZone trap.
+var invert_controls := false
 
 var _coyote := 0.0
 var _jump_buffer := 0.0
@@ -75,6 +79,8 @@ func _physics_process(delta: float) -> void:
 	var dir := Input.get_axis("move_left", "move_right")
 	if absf(dir) < 0.05:
 		dir = 0.0
+	if invert_controls:
+		dir = -dir
 	if dir != 0.0:
 		facing = 1 if dir > 0.0 else -1
 		camera.set_facing(facing)
@@ -102,10 +108,11 @@ func _physics_process(delta: float) -> void:
 
 	# variable jump height: releasing jump early cuts the ascent once
 	var jump_held := Input.is_action_pressed("jump")
-	if _jump_cuttable and not jump_held and velocity.y < jump_velocity * jump_cut_factor:
-		velocity.y = jump_velocity * jump_cut_factor
+	var apex_velocity := jump_velocity * gravity_dir
+	if _jump_cuttable and not jump_held and velocity.y * gravity_dir > apex_velocity * jump_cut_factor:
+		velocity.y = apex_velocity * jump_cut_factor
 		_jump_cuttable = false
-	if velocity.y >= 0.0:
+	if velocity.y * gravity_dir >= 0.0:
 		_jump_cuttable = false
 	_jump_was_held = jump_held
 
@@ -121,15 +128,19 @@ func _tick_timers(delta: float) -> void:
 
 func _apply_gravity(delta: float) -> void:
 	if not is_on_floor():
-		velocity.y = minf(velocity.y + gravity * delta, max_fall_speed)
-	elif velocity.y > 0.0:
+		velocity.y = clampf(
+			velocity.y + gravity * gravity_dir * delta,
+			-max_fall_speed,
+			max_fall_speed
+		)
+	elif velocity.y * gravity_dir > 0.0:
 		velocity.y = 0.0
 
 
 func _move_and_react(delta: float) -> void:
 	var was_on_floor := is_on_floor()
 	if not was_on_floor:
-		_fall_speed = maxf(_fall_speed, velocity.y)
+		_fall_speed = maxf(_fall_speed, velocity.y * gravity_dir)
 	move_and_slide()
 	if is_on_floor():
 		if not was_on_floor:
@@ -141,11 +152,11 @@ func _move_and_react(delta: float) -> void:
 				landed.emit(impact)
 		_coyote = coyote_time
 	else:
-		_fall_speed = maxf(_fall_speed, velocity.y)
+		_fall_speed = maxf(_fall_speed, velocity.y * gravity_dir)
 
 
 func _do_jump() -> void:
-	velocity.y = jump_velocity
+	velocity.y = jump_velocity * gravity_dir
 	_coyote = 0.0
 	_jump_buffer = 0.0
 	_jump_cuttable = true
@@ -158,12 +169,51 @@ func _do_jump() -> void:
 func bounce(force: float) -> void:
 	if not alive:
 		return
-	velocity.y = force
+	velocity.y = force * gravity_dir
 	_coyote = 0.0
 	_jump_buffer = 0.0
 	_jump_cuttable = false
 	_fall_speed = 0.0
 	_squash = Vector2(0.68, 1.32)
+
+
+## Flip or restore gravity. Resets vertical motion so the flip reads cleanly.
+func set_gravity_dir(dir: float) -> void:
+	var next := -1.0 if dir < 0.0 else 1.0
+	if is_equal_approx(next, gravity_dir):
+		return
+	gravity_dir = next
+	up_direction = Vector2(0.0, -gravity_dir)
+	velocity.y = 0.0
+	_coyote = 0.0
+	_jump_buffer = 0.0
+	_jump_cuttable = false
+	_fall_speed = 0.0
+	sprite.flip_v = gravity_dir < 0.0
+	_squash = Vector2(1.2, 0.82)
+
+
+## Teleport without dying (TeleportTrap). Keeps the player alive and clears motion.
+func warp_to(pos: Vector2) -> void:
+	if not alive:
+		return
+	global_position = pos
+	velocity = Vector2.ZERO
+	_coyote = 0.0
+	_jump_buffer = 0.0
+	_jump_cuttable = false
+	_fall_speed = 0.0
+	_squash = Vector2(0.6, 1.4)
+	camera.snap_to_target()
+
+
+## Clear gravity/control modifiers (called on respawn).
+func reset_modifiers() -> void:
+	if not is_equal_approx(gravity_dir, 1.0):
+		gravity_dir = 1.0
+		up_direction = Vector2.UP
+		sprite.flip_v = false
+	invert_controls = false
 
 
 ## Cut horizontal control briefly (unused by traps; available for scripts).
@@ -195,7 +245,7 @@ func _animate_frames(delta: float) -> void:
 	if not alive:
 		return
 	if not is_on_floor():
-		sprite.frame = 2 if velocity.y < -30.0 else 4
+		sprite.frame = 2 if velocity.y * gravity_dir < -30.0 else 4
 	else:
 		if absf(velocity.x) > 25.0:
 			_anim_time += delta * clampf(absf(velocity.x) / move_speed, 0.5, 1.4)
@@ -244,6 +294,7 @@ func vanish_for_exit() -> void:
 
 ## Teleport back to a respawn point and become alive again.
 func revive_at(pos: Vector2) -> void:
+	reset_modifiers()
 	global_position = pos
 	velocity = Vector2.ZERO
 	alive = true
@@ -260,6 +311,7 @@ func revive_at(pos: Vector2) -> void:
 		_spawn_tween.kill()
 	sprite.visible = true
 	sprite.frame = 0
+	sprite.flip_v = false
 	_apply_facing()
 	sprite.modulate = Color(1.5, 1.5, 1.5, 0.0)
 	_spawn_tween = create_tween()

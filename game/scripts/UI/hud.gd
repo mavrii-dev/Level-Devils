@@ -1,11 +1,12 @@
 class_name HUD
 extends CanvasLayer
 ## In-level HUD kept as bare as Level Devil's: pause bars and a restart glyph in
-## the top-left corner, a row of crumb pips along the top-centre, and a title
-## card that fades out on its own. Deaths and time are tracked silently and only
-## shown on the level-complete screen.
+## the top-left corner, a visible per-level death counter, a row of crumb pips
+## along the top-centre, and a title card that fades out on its own. Time is
+## tracked silently and only shown on the level-complete screen.
 
 @onready var root: Control = $Root
+@onready var deaths_label: Label = $Root/DeathsLabel
 @onready var coins_label: Label = $Root/CoinsLabel
 @onready var title_card: Control = $Root/TitleCard
 @onready var title_line1: Label = $Root/TitleCard/Line1
@@ -28,6 +29,8 @@ func _ready() -> void:
 	toast.modulate.a = 0.0
 	quip.modulate.a = 0.0
 	_set_crumb_dots(0, crumbs.size())
+	_refresh_deaths_label()
+	Locale.changed.connect(_refresh_deaths_label)
 
 
 func setup(level_number: int, level_title: String, total_coins: int) -> void:
@@ -36,6 +39,14 @@ func setup(level_number: int, level_title: String, total_coins: int) -> void:
 	coins_label.text = Locale.fmt("CRUMBS  %d/%d", [0, total_coins])
 	coins_label.visible = false
 	_set_crumb_dots(0, total_coins)
+	_refresh_deaths_label()
+
+
+func _refresh_deaths_label() -> void:
+	if deaths_label == null:
+		return
+	deaths_label.text = Locale.fmt("DEATHS    %d", [deaths])
+	deaths_label.add_theme_font_size_override("font_size", Locale.label_size(8))
 
 
 static func format_time(seconds: float) -> String:
@@ -51,8 +62,14 @@ func set_time(seconds: float) -> void:
 
 func set_deaths(count: int, bump := false) -> void:
 	deaths = count
+	_refresh_deaths_label()
 	if bump:
 		_pulse_pips()
+		if deaths_label != null:
+			deaths_label.pivot_offset = deaths_label.size * 0.5
+			var tw := create_tween()
+			tw.tween_property(deaths_label, "scale", Vector2(1.18, 1.18), 0.05)
+			tw.tween_property(deaths_label, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func set_coins(count: int, total: int, bump := false) -> void:
@@ -76,7 +93,7 @@ func _set_crumb_dots(count: int, total: int) -> void:
 			dot.pivot_offset = dot.size * 0.5
 
 
-## A death nudges the pips so the player feels the cost without any numbers.
+## A death nudges the pips along with the visible death counter.
 func _pulse_pips() -> void:
 	for i in crumbs.size():
 		var dot := crumbs[i]

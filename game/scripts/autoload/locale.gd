@@ -92,6 +92,9 @@ const ZH := {
 	"The House Always Wins": "庄家通吃",
 	"No Way Out": "无路可逃",
 	"CHECKPOINT": "存档点",
+	"JUMP": "跳",
+	"CONTROLS REVERSED": "方向错了",
+	"GRAVITY FLIPPED": "方向错了",
 	"ROOM CLEAR": "房间通过",
 	"CRUMBS  %d/%d": "碎屑  %d/%d",
 
