@@ -19,7 +19,7 @@ const JUMP_ZONES := [
 	Vector2(2295, 2318), # upper slab -> crumble platform C
 	Vector2(2450, 2480), # C -> upper slab 2
 	Vector2(3245, 3275), # hidden spikes after the crusher
-	Vector2(3460, 3485), # pit -> crumble platform D
+	Vector2(3340, 3430), # jump the fake exit fangs and the pit onto crumble platform D
 	Vector2(3560, 3650), # D -> final stretch
 	Vector2(3795, 3822), # last hidden spikes
 	Vector2(3960, 3995), # leap over the second fake checkpoint lantern (4070)
