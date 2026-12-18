@@ -44,6 +44,9 @@ func _ready() -> void:
 	await _test_pendulum()
 	await _test_conveyor()
 	await _test_blink_platform()
+	await _test_new_trap_mechanics()
+	await _test_new_trap_placement()
+	await _test_hud_death_counter()
 	await _test_spike_wall()
 	await _test_progression()
 	await _test_rooms_panel()
@@ -436,6 +439,202 @@ func _test_blink_platform() -> void:
 		await get_tree().physics_frame
 		waited += 1.0 / 60.0
 	_check("blink card resets to solid after a death", blink.is_solid() and level.state == Level.STATE_PLAYING, "solid=%s" % str(blink.is_solid()))
+
+
+func _test_new_trap_mechanics() -> void:
+	# Delayed landing spikes: walking through must not arm them, landing must.
+	await _fresh()
+	var land_spikes: PopSpikes = level.get_node("Traps/TrapLand1")
+	var p := level.player
+	land_spikes.auto_trigger = true
+	p.global_position = Vector2(1160, 288)
+	await _frames(30)
+	_check("delayed spikes ignore a player walking through the zone", land_spikes._state == "hidden", land_spikes._state)
+	Input.action_press("jump")
+	await _frames(4)
+	Input.action_release("jump")
+	await _frames(8)
+	p.velocity = Vector2.ZERO
+	p.global_position = Vector2(1220, 140)
+	Input.action_press("move_right")
+	var waited := 0.0
+	while waited < 0.9 and land_spikes._state == "hidden":
+		await get_tree().physics_frame
+		waited += 1.0 / 60.0
+	Input.action_release("move_right")
+	_check("delayed spikes arm after the player lands in their zone", land_spikes._state != "hidden", land_spikes._state)
+
+	# Reactive platform warns, vanishes, then restores itself.
+	await _fresh()
+	var reactive: ReactivePlatform = level.get_node("Traps/Reactive1")
+	p = level.player
+	_check("reactive platform starts solid on the world-adjacent layer", reactive.get_node("Shape").shape is RectangleShape2D and reactive.collision_layer == 16)
+	p.global_position = Vector2(2195, 288)
+	await _frames(4)
+	_check("reactive platform warns when the player gets close", reactive.get_state() == ReactivePlatform.State.WARN, str(reactive.get_state()))
+	await _wait(0.45)
+	_check("reactive platform vanishes after its warning", reactive.get_state() == ReactivePlatform.State.GONE and not reactive.visible, str(reactive.get_state()))
+	await _wait(1.9)
+	_check("reactive platform restores and stays put", reactive.get_state() == ReactivePlatform.State.IDLE and reactive.visible and not reactive.get_node("Shape").disabled, str(reactive.get_state()))
+
+	# Mirage platform is only art: no collision body at all.
+	await _fresh()
+	var mirage: MiragePlatform = level.get_node("Traps/Mirage1")
+	_check("mirage platform has no collision body", mirage is Node2D and mirage.get_node_or_null("Shape") == null and mirage.is_in_group("traps"))
+	_check("mirage platform keeps its fake slab art", mirage.size == Vector2(64, 24))
+
+	# Teleport trap relocates the player without killing them.
+	p = level.player
+	var tel: TeleportTrap = level.get_node("Traps/Teleport1")
+	p.global_position = Vector2(tel.global_position.x + 12.0, 288)
+	await _frames(10)
+	_check("teleport trap lands the player on the target slab alive", p.alive and absf(p.global_position.x - 2440.0) < 10.0 and p.global_position.y < 240.0, "pos=%s" % str(p.global_position))
+
+	# Invisible wall blocks and briefly reveals itself on contact.
+	await _fresh()
+	var wall: InvisibleWall = level.get_node("Traps/Invisible1")
+	p = level.player
+	_check("invisible wall is a solid world-layer blocker", wall.is_in_group("traps") and wall.collision_layer == 1 and wall._reveal <= 0.0)
+	Input.action_press("move_right")
+	p.global_position = Vector2(1400, 288)
+	await _frames(40)
+	Input.action_release("move_right")
+	_check("invisible wall stops a running player and flashes its silhouette", p.global_position.x < wall.global_position.x + 4.0 and wall._reveal > 0.0, "x=%.1f reveal=%.2f" % [p.global_position.x, wall._reveal])
+
+	# Control zone reverses horizontal input while inside, then restores it.
+	await _fresh(LEVEL3_SCENE)
+	var control: ControlZone = level.get_node("Traps/Control1")
+	p = level.player
+	p.global_position = Vector2(3235, 288)
+	await _frames(4)
+	_check("control zone inverts horizontal input inside it", control.is_player_inside() and p.invert_controls)
+	p.global_position = Vector2(3140, 288)
+	await _frames(4)
+	_check("leaving the control zone restores controls", not control.is_player_inside() and not p.invert_controls)
+
+	# Gravity zone flips gravity while inside and restores it on exit.
+	await _fresh(LEVEL2_SCENE)
+	var grav: GravityZone = level.get_node("Traps/GravityZone1")
+	p = level.player
+	p.global_position = Vector2(2900, 288)
+	await _frames(6)
+	_check("gravity zone flips the player upward", grav.is_player_inside() and is_equal_approx(p.gravity_dir, -1.0) and p.up_direction == Vector2(0, 1), "dir=%.0f" % p.gravity_dir)
+	await _frames(35)
+	_check("flipped gravity lifts the player toward the ceiling", p.global_position.y < 280.0, "y=%.1f" % p.global_position.y)
+	p.global_position = Vector2(2790, 288)
+	await _frames(4)
+	_check("leaving the gravity zone restores normal gravity", not grav.is_player_inside() and is_equal_approx(p.gravity_dir, 1.0) and p.up_direction == Vector2.UP, "dir=%.0f" % p.gravity_dir)
+
+	# Action checkpoint needs a jump to light, then acts like a real checkpoint.
+	await _fresh(LEVEL2_SCENE)
+	var extra: ActionCheckpoint = level.get_node("Traps/ActionCP1")
+	p = level.player
+	_check("action checkpoint is a bonus checkpoint, not a basic checkpoint", extra.is_in_group("bonus_checkpoints") and not extra.is_in_group("checkpoints") and not extra.is_activated())
+	p.global_position = Vector2(2580, 224)
+	await _frames(8)
+	_check("action checkpoint shows its JUMP prompt while the player stands in it", extra.is_waiting() and not extra.is_activated())
+	Input.action_press("jump")
+	await _frames(8)
+	Input.action_release("jump")
+	_check("jumping inside the action checkpoint lights it and saves there", extra.is_activated() and absf(level.respawn_point.x - 2580.0) < 2.0, "respawn=%s" % str(level.respawn_point))
+
+	# Fake exit sinks like the fake door, then its fangs shoot out.
+	await _fresh(LEVEL5_SCENE)
+	var fake_exit: FakeExitTrap = level.get_node("Traps/FakeExit1")
+	var fangs: PopSpikes = fake_exit.get_node("Fangs")
+	p = level.player
+	_check("fake exit hides its fang row and stays auto-trigger free", fangs._state == "hidden" and fangs.auto_trigger == false)
+	p.global_position = Vector2(200, 288)
+	await _frames(6)
+	_check("approaching the fake exit starts its sinking taunt", fake_exit._state == FakeDoor.State.TAUNT or fake_exit._state == FakeDoor.State.SINK or fake_exit._state == FakeDoor.State.DONE, str(fake_exit._state))
+	await _wait(0.85)
+	_check("fake exit fires its fangs after sinking", fangs._state != "hidden", fangs._state)
+	p.global_position = Vector2(300, 420)
+	await _frames(3)
+	var waited2 := 0.0
+	while level.state != Level.STATE_PLAYING and waited2 < 1.6:
+		await get_tree().physics_frame
+		waited2 += 1.0 / 60.0
+	await _frames(3)
+	_check("fake exit resets with its fangs after a death", not fake_exit.is_done() and fangs._state == "hidden", "%s %s" % [str(fake_exit._state), fangs._state])
+
+	# Moving platform travels, resets, and carries a standing player.
+	await _fresh()
+	var mover: MovingPlatform = level.get_node("Traps/MovePit1")
+	p = level.player
+	var start_x := mover.position.x
+	await _wait(0.9)
+	_check("moving platform travels along its track", mover.position.x > start_x + 10.0, "x=%.1f" % mover.position.x)
+	p.global_position = Vector2(mover.position.x + 50.0, 352)
+	await _frames(6)
+	var rider_x := p.global_position.x
+	await _frames(25)
+	_check("moving platform carries a standing passenger", p.alive and p.global_position.x > rider_x + 3.0, "x0=%.1f x=%.1f" % [rider_x, p.global_position.x])
+	p.global_position = Vector2(100, 420)
+	await _frames(3)
+	waited = 0.0
+	while level.state != Level.STATE_PLAYING and waited < 1.6:
+		await get_tree().physics_frame
+		waited += 1.0 / 60.0
+	await _frames(2)
+	_check("moving platform resets to its start after a death", absf(mover.position.x - start_x) < 1.0 and mover.progress() == 0.0, "x=%.1f" % mover.position.x)
+
+
+func _test_new_trap_placement() -> void:
+	# Every room now carries a distinct mix of the new systems, ramping up in density.
+	await _fresh()
+	_check("L1: introduced mirage, reactive, teleport, invisible and delayed spikes",
+		level.get_node_or_null("Traps/Mirage1") is MiragePlatform and
+		level.get_node_or_null("Traps/Reactive1") is ReactivePlatform and
+		level.get_node_or_null("Traps/Teleport1") is TeleportTrap and
+		level.get_node_or_null("Traps/Invisible1") is InvisibleWall and
+		level.get_node_or_null("Traps/TrapLand1") is PopSpikes and
+		(level.get_node("Traps/TrapLand1") as PopSpikes).trigger_mode == PopSpikes.TriggerMode.LAND)
+	await _fresh(LEVEL2_SCENE)
+	_check("L2: adds gravity flip, fake exit and action checkpoint",
+		level.get_node_or_null("Traps/GravityZone1") is GravityZone and
+		level.get_node_or_null("Traps/FakeExit1") is FakeExitTrap and
+		level.get_node_or_null("Traps/ActionCP1") is ActionCheckpoint and
+		level.get_node_or_null("Traps/MovePit1") is MovingPlatform)
+	await _fresh(LEVEL3_SCENE)
+	_check("L3: adds reversed controls, moving rescue and teleport",
+		level.get_node_or_null("Traps/Control1") is ControlZone and
+		level.get_node_or_null("Traps/MoveRescue1") is MovingPlatform and
+		level.get_node_or_null("Traps/Teleport1") is TeleportTrap and
+		level.get_node_or_null("Traps/FakeExit1") is FakeExitTrap)
+	await _fresh(LEVEL4_SCENE)
+	_check("L4: layers reactive bridge, control zone and gravity under the ceiling",
+		level.get_node_or_null("Traps/Reactive1") is ReactivePlatform and
+		level.get_node_or_null("Traps/Control1") is ControlZone and
+		level.get_node_or_null("Traps/GravityZone1") is GravityZone and
+		level.get_node_or_null("Traps/MoveRescue1") is MovingPlatform and
+		(level.get_node("Ground/G7") as GroundBlock).size == Vector2(604, 72))
+	await _fresh(LEVEL5_SCENE)
+	var l5_traps := level.get_node("Traps")
+	_check("L5: stacks every new system for the finale",
+		l5_traps.get_node_or_null("FakeExit1") is FakeExitTrap and
+		l5_traps.get_node_or_null("GravityZone1") is GravityZone and
+		l5_traps.get_node_or_null("Control1") is ControlZone and
+		l5_traps.get_node_or_null("Teleport1") is TeleportTrap and
+		l5_traps.get_node_or_null("MoveBridge1") is MovingPlatform and
+		l5_traps.get_node_or_null("Reactive1") is ReactivePlatform and
+		l5_traps.get_node_or_null("Reactive2") is ReactivePlatform and
+		l5_traps.get_node_or_null("Invisible1") is InvisibleWall and
+		l5_traps.get_node_or_null("ActionCP1") is ActionCheckpoint and
+		l5_traps.get_node_or_null("Mirage1") is MiragePlatform)
+
+
+func _test_hud_death_counter() -> void:
+	await _fresh()
+	var hud: HUD = level.hud
+	_check("HUD shows the visible death counter from the start", hud.deaths_label.visible and hud.deaths_label.text.contains("0"), hud.deaths_label.text)
+	level.player.global_position = Vector2(120, 420)
+	var waited := 0.0
+	while level.state != Level.STATE_PLAYING and waited < 1.6:
+		await get_tree().physics_frame
+		waited += 1.0 / 60.0
+	await _frames(2)
+	_check("HUD death counter ticks up after a death", hud.deaths_label.text.contains("1"), hud.deaths_label.text)
 
 
 func _test_spike_wall() -> void:
