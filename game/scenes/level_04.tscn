@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=30 format=3]
 
 [ext_resource type="Script" path="res://scripts/level.gd" id="1_level"]
 [ext_resource type="Script" path="res://scripts/art/backdrop.gd" id="2_backdrop"]
@@ -22,6 +22,14 @@
 [ext_resource type="PackedScene" path="res://scenes/traps/conveyor_belt.tscn" id="20_belt"]
 [ext_resource type="PackedScene" path="res://scenes/traps/blink_platform.tscn" id="21_blink"]
 [ext_resource type="PackedScene" path="res://scenes/traps/spike_wall.tscn" id="22_wall"]
+
+[ext_resource type="PackedScene" path="res://scenes/traps/teleport_trap.tscn" id="32_teleport"]
+[ext_resource type="PackedScene" path="res://scenes/traps/mirage_platform.tscn" id="30_mirage"]
+[ext_resource type="PackedScene" path="res://scenes/traps/reactive_platform.tscn" id="31_reactive"]
+[ext_resource type="PackedScene" path="res://scenes/traps/control_zone.tscn" id="36_control"]
+[ext_resource type="PackedScene" path="res://scenes/traps/fake_exit_trap.tscn" id="37_fakeexit"]
+[ext_resource type="PackedScene" path="res://scenes/traps/gravity_zone.tscn" id="35_gravity"]
+[ext_resource type="PackedScene" path="res://scenes/traps/moving_platform.tscn" id="34_moving"]
 
 [node name="Level04" type="Node2D"]
 script = ExtResource("1_level")
@@ -257,6 +265,49 @@ position = Vector2(6620, 288)
 
 [node name="ExitDoor" parent="Traps" instance=ExtResource("11_exit")]
 position = Vector2(6760, 288)
+
+[node name="Teleport1" parent="Traps" instance=ExtResource("32_teleport")]
+position = Vector2(1970, 216)
+zone_size = Vector2(56, 72)
+target_offset = Vector2(240, 8)
+
+[node name="Mirage1" parent="Traps" instance=ExtResource("30_mirage")]
+position = Vector2(5000, 288)
+size = Vector2(32, 24)
+
+[node name="Reactive1" parent="Traps" instance=ExtResource("31_reactive")]
+position = Vector2(3750, 288)
+size = Vector2(100, 24)
+mode = 0
+approach_distance = 86.0
+warn_time = 0.28
+restore_time = 1.8
+
+[node name="Control1" parent="Traps" instance=ExtResource("36_control")]
+position = Vector2(3860, 40)
+zone_size = Vector2(180, 248)
+
+[node name="FakeExit1" parent="Traps" instance=ExtResource("37_fakeexit")]
+position = Vector2(3960, 288)
+
+[node name="TrapLand1" parent="Traps" instance=ExtResource("4_spikes")]
+position = Vector2(6360, 288)
+spike_count = 2
+trigger_zone = Rect2(-80, -90, 180, 90)
+arming_delay = 0.18
+trigger_mode = 1
+trigger_delay = 0.1
+
+[node name="GravityZone1" parent="Traps" instance=ExtResource("35_gravity")]
+position = Vector2(4770, 40)
+zone_size = Vector2(85, 260)
+
+[node name="MoveRescue1" parent="Traps" instance=ExtResource("34_moving")]
+position = Vector2(2200, 300)
+size = Vector2(112, 24)
+travel = Vector2(240, 0)
+speed = 75.0
+pause_time = 0.35
 
 [node name="Coins" type="Node2D" parent="."]
 
