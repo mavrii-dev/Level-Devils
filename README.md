@@ -70,7 +70,11 @@ checkpoints, crumbs, mimics and hazards. Best runs are stored per room in
 migrated to Room 01's record).
 
 **Level 01 — "House Rules"** is a single left-to-right room with a visible exit and a
-steady difficulty ramp:
+steady difficulty ramp. It introduces the first wave of new deceptions: a **mirage
+platform** (cream-slab art with no collision at all), **delayed landing spikes** that
+burst up a beat after you touch down, an **invisible wall** that flashes a warning
+silhouette when bumped, a **reactive slab** that vanishes after a short telegraph, a
+**teleport pad**, and a **moving rescue platform** under the crumbling bridge:
 
 1. **Pop spikes** — hidden until you are right on top of them. The first one is gentle
    (two spikes, long warning); later ones are wider and faster.
@@ -84,8 +88,8 @@ steady difficulty ramp:
 8. **The real exit** — which panics and hops away the first time you reach it.
 
 Also in the room: 3 collectible **crumbs** (tracked by the pips at the top of the screen,
-they persist across deaths), 5 checkpoint lanterns, and a death counter / timer that are
-only revealed on the results screen.
+they persist across deaths), 5 checkpoint lanterns, and a **visible per-level death
+counter** in the HUD. The timer is only revealed on the results screen.
 
 **Level 02 — "Second Thoughts"** is the longer, ruder follow-up. It remixes the house's
 tricks and introduces the **mimic lantern** (`scenes/traps/fake_checkpoint.tscn`): from a
@@ -107,6 +111,11 @@ floating over it). Room 02's route:
    crumbling stepping stone.
 7. Checkpoint 6, the last hidden spikes, a **second mimic lantern**, and the fleeing exit.
 
+Room 02 also adds the second wave of tricks: an **action checkpoint** that only lights
+when you jump inside its glow, a **gravity-flip zone** that sends you up to the ceiling
+to walk over the ceiling crusher, a **fake exit** whose fangs burst out after it sinks,
+a **moving platform** over the pit, a mirage slab and delayed landing spikes.
+
 Room 02 has 3 crumbs, 6 real checkpoints and 2 mimics. It shares the same `scripts/level.gd`
 controller via scene exports (`level_number`, `level_title`, `bounds`, `kill_y`).
 
@@ -123,6 +132,11 @@ around two new mechanics plus the house's old tricks:
 3. The rest of the room remixes hidden spikes, a trapdoor, a collapsing ridge, a saw, a
    crusher, a spring route and the fleeing exit to keep the escalation honest.
 
+Room 03 layers on an **action checkpoint**, a **control-reversal zone** (the banner and
+chevrons warn you before horizontal input flips, with an invisible wall and hidden spikes
+inside it), a **teleport pad** that throws you over a hazard, a **moving rescue platform**,
+a mirage slab, delayed landing spikes and another fake exit.
+
 Room 03 has 3 crumbs, 6 real checkpoints and 4 mimics.
 
 **Level 04 — "The House Always Wins"** (7040 px, playing-card motif) stacks the new ideas
@@ -135,6 +149,10 @@ into a card-table gauntlet:
 2. Conveyor, pendulum, trapdoors, crumbling slabs, upper-ledge spring routes, mimics in
    the dark and a crusher finale.
 
+Room 04 adds a **teleport pad**, a mirage slab, a **reactive vanishing slab**, a
+**control-reversal zone** paired with a **fake exit**, delayed landing spikes, a
+**gravity-flip zone** under the second ceiling, and a moving rescue platform.
+
 Room 04 has 4 crumbs, 8 real checkpoints and 4 mimics.
 
 **Level 05 — "No Way Out"** (8240 px, gate-bar motif) is the longest and meanest room:
@@ -146,10 +164,18 @@ Room 04 has 4 crumbs, 8 real checkpoints and 4 mimics.
 2. A final pendulum gate, five trapdoors, extra hidden spikes and the cruelest density of
    everything the earlier rooms taught you.
 
+Room 05 opens with a fake exit right beside the spawn, then adds delayed landing spikes,
+an action checkpoint, two reactive slabs, a moving bridge, a gravity-flip ceiling route,
+a teleport pad, a control-reversal zone with an invisible wall and hidden spikes, and a
+mirage slab before the fleeing exit.
+
 Room 05 has 5 crumbs, 10 real checkpoints and 4 mimics. Every room shares the same
 `scripts/level.gd` controller via scene exports (`level_number`, `level_title`, `bounds`,
-`kill_y`, `room_color`, `motif`), and all four new trap scripts are listed below under
-`scripts/traps/`.
+`kill_y`, `room_color`, `motif`). All traps are ordinary nodes under `scripts/traps/` and
+`scenes/traps/`, including the new mirage, reactive, moving, control, gravity, teleport,
+invisible-wall, fake-exit and action-checkpoint traps. Every trap is learnable or
+counterable: telegraphs precede hazards, modifiers reset on death, and each trap resets
+with the room.
 
 ### Feel
 
@@ -159,7 +185,9 @@ Room 05 has 5 crumbs, 10 real checkpoints and 4 mimics. Every room shares the sa
 - The hero sprite mirrors to face the direction he is moving (the pack art is drawn
   looking left, so it is flipped while heading right) and squashes/stretches on impact.
 - Deaths are quick: a pixel burst, a sound, a taunt, then a respawn at the last lit
-  lantern in ~0.55 s with every temporary trap reset.
+  lantern in ~0.48 s with every temporary trap reset.
+- A per-level death counter stays visible in the HUD and bumps on every death; best
+  runs still track fewest deaths, then fastest time.
 - The results screen ranks your run (FLAWLESS → UNBREAKABLE) and remembers each room's best.
 
 ---
@@ -200,7 +228,7 @@ game/
     audio/               Python synthesiser for every sound and music loop
     fonts/               CJK subset builder (locale.gd -> FusionPixel12-zh_hans.ttf)
   tests/
-    test_runner.tscn     135 automated gameplay, progression, menu + localisation checks
+    test_runner.tscn     168 automated gameplay, trap, progression, menu + localisation checks
     bot_playthrough.tscn scripted full run of Room 01
     bot_playthrough_l2.tscn scripted full run of Room 02
     bot_playthrough_l3.tscn scripted full run of Room 03
@@ -226,15 +254,15 @@ game/
 The project ships with headless checks (no display needed):
 
 ```bash
-godot --headless --path game res://tests/test_runner.tscn --quit-after 6000
-godot --headless --path game res://tests/bot_playthrough.tscn --quit-after 6000
-godot --headless --path game res://tests/bot_playthrough_l2.tscn --quit-after 7000
-godot --headless --path game res://tests/bot_playthrough_l3.tscn --quit-after 10000
-godot --headless --path game res://tests/bot_playthrough_l4.tscn --quit-after 10000
-godot --headless --path game res://tests/bot_playthrough_l5.tscn --quit-after 10000
+godot --headless --path game res://tests/test_runner.tscn --quit-after 25000
+godot --headless --path game res://tests/bot_playthrough.tscn --quit-after 15000
+godot --headless --path game res://tests/bot_playthrough_l2.tscn --quit-after 15000
+godot --headless --path game res://tests/bot_playthrough_l3.tscn --quit-after 15000
+godot --headless --path game res://tests/bot_playthrough_l4.tscn --quit-after 15000
+godot --headless --path game res://tests/bot_playthrough_l5.tscn --quit-after 15000
 ```
 
-`test_runner` asserts 135 behaviours across all five rooms: landing, movement, jump,
+`test_runner` asserts 168 behaviours across all five rooms: landing, movement, jump,
 checkpoints, coins/HUD, pit death and respawn, pop spikes, crumbling platforms, the saw,
 the trapdoor, the crusher, the fake door, the spring→upper-ledge routes, the exit
 flee + completion overlay, Room 02's mimic lantern (disguise → telegraph → fangs → death
@@ -243,16 +271,19 @@ kill under the pivot and reset; conveyor drag; blink platform timing/fall/reset;
 wall trigger, sweep, kill and retreat), per-room room boots, strictly increasing widths,
 trap/checkpoint/mimic counts, motif checks, per-room records and the NEXT ROOM button,
 old single-room record migration, the main-menu rooms panel (all five titles, best runs,
-live language switch, choosing Rooms 02 and 05), plus the Chinese locale (translations,
+live language switch, choosing Rooms 02 and 05), the new trap mechanics and placements
+(delayed landing spikes, reactive/moving/mirage platforms, teleport, invisible wall,
+control zone, gravity flip, fake exit fangs, action checkpoint, HUD death counter), plus
+the Chinese locale (translations,
 format strings, every table glyph present in the subset font, and the 8 px → 12 px CJK
 size bump and restore). The runner snapshots and restores your saved best runs and
 language.
 
 `bot_playthrough` drives the real input actions through Room 01 (`VERDICT: COMPLETED`,
-~17 s, zero deaths); `bot_playthrough_l2` does the same for Room 02 (~22 s, zero deaths,
-3/3 crumbs); `bot_playthrough_l3`, `_l4` and `_l5` complete Rooms 03–05 (~30.6 s,
-~39.8 s and ~40.3 s, zero deaths), using the shared `tests/bot_route.gd` logic for saws,
-pendulums and blink platforms.
+zero deaths); `bot_playthrough_l2` does the same for Room 02 (zero deaths, 3/3 crumbs);
+`bot_playthrough_l3`, `_l4` and `_l5` complete Rooms 03–05 with zero deaths, using the
+shared `tests/bot_route.gd` logic for saws, pendulums, blink platforms and inverted
+controls.
 
 Visual QA (needs a display):
 
