@@ -1,0 +1,347 @@
+[gd_scene load_steps=23 format=3]
+
+[ext_resource type="Script" path="res://scripts/level.gd" id="1_level"]
+[ext_resource type="Script" path="res://scripts/art/backdrop.gd" id="2_backdrop"]
+[ext_resource type="Script" path="res://scripts/art/ground_block.gd" id="3_ground"]
+[ext_resource type="PackedScene" path="res://scenes/traps/pop_spikes.tscn" id="4_spikes"]
+[ext_resource type="PackedScene" path="res://scenes/traps/crumble_platform.tscn" id="5_crumble"]
+[ext_resource type="PackedScene" path="res://scenes/traps/saw_patrol.tscn" id="6_saw"]
+[ext_resource type="PackedScene" path="res://scenes/traps/trapdoor.tscn" id="7_trapdoor"]
+[ext_resource type="PackedScene" path="res://scenes/traps/drop_block.tscn" id="8_dropblock"]
+[ext_resource type="PackedScene" path="res://scenes/traps/fake_door.tscn" id="9_fakedoor"]
+[ext_resource type="PackedScene" path="res://scenes/traps/spring_pad.tscn" id="10_spring"]
+[ext_resource type="PackedScene" path="res://scenes/traps/exit_door.tscn" id="11_exit"]
+[ext_resource type="PackedScene" path="res://scenes/traps/checkpoint.tscn" id="12_checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/traps/fake_checkpoint.tscn" id="13_fakecp"]
+[ext_resource type="PackedScene" path="res://scenes/traps/coin.tscn" id="14_coin"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="15_player"]
+[ext_resource type="PackedScene" path="res://scenes/UI/hud.tscn" id="16_hud"]
+[ext_resource type="PackedScene" path="res://scenes/UI/pause_menu.tscn" id="17_pause"]
+[ext_resource type="PackedScene" path="res://scenes/UI/level_complete.tscn" id="18_complete"]
+[ext_resource type="PackedScene" path="res://scenes/traps/pendulum_blade.tscn" id="19_pendulum"]
+[ext_resource type="PackedScene" path="res://scenes/traps/conveyor_belt.tscn" id="20_belt"]
+[ext_resource type="PackedScene" path="res://scenes/traps/blink_platform.tscn" id="21_blink"]
+[ext_resource type="PackedScene" path="res://scenes/traps/spike_wall.tscn" id="22_wall"]
+
+[node name="Level05" type="Node2D"]
+script = ExtResource("1_level")
+level_number = 5
+level_title = "No Way Out"
+kill_y = 380.0
+bounds = Rect2(0, 0, 8240, 360)
+
+[node name="Background" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="Backdrop" type="Control" parent="Background"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_backdrop")
+room_color = Color(0.31, 0.227, 0.118, 1)
+motif = "bars"
+
+[node name="Ground" type="Node2D" parent="."]
+
+[node name="G1" type="StaticBody2D" parent="Ground"]
+position = Vector2(-256, 288)
+script = ExtResource("3_ground")
+size = Vector2(1036, 72)
+style = 0
+
+[node name="G2" type="StaticBody2D" parent="Ground"]
+position = Vector2(1180, 288)
+script = ExtResource("3_ground")
+size = Vector2(380, 72)
+style = 0
+
+[node name="G3" type="StaticBody2D" parent="Ground"]
+position = Vector2(1656, 288)
+script = ExtResource("3_ground")
+size = Vector2(294, 72)
+style = 0
+
+[node name="U1" type="StaticBody2D" parent="Ground"]
+position = Vector2(2030, 224)
+script = ExtResource("3_ground")
+size = Vector2(200, 32)
+style = 0
+
+[node name="U2" type="StaticBody2D" parent="Ground"]
+position = Vector2(2440, 224)
+script = ExtResource("3_ground")
+size = Vector2(120, 32)
+style = 0
+
+[node name="G4" type="StaticBody2D" parent="Ground"]
+position = Vector2(2600, 288)
+script = ExtResource("3_ground")
+size = Vector2(800, 72)
+style = 0
+
+[node name="G5" type="StaticBody2D" parent="Ground"]
+position = Vector2(3500, 288)
+script = ExtResource("3_ground")
+size = Vector2(200, 72)
+style = 0
+
+[node name="G6" type="StaticBody2D" parent="Ground"]
+position = Vector2(3796, 288)
+script = ExtResource("3_ground")
+size = Vector2(124, 72)
+style = 0
+
+[node name="G7" type="StaticBody2D" parent="Ground"]
+position = Vector2(4016, 288)
+script = ExtResource("3_ground")
+size = Vector2(584, 72)
+style = 0
+
+[node name="G8" type="StaticBody2D" parent="Ground"]
+position = Vector2(4700, 288)
+script = ExtResource("3_ground")
+size = Vector2(500, 72)
+style = 0
+
+[node name="G9" type="StaticBody2D" parent="Ground"]
+position = Vector2(5300, 288)
+script = ExtResource("3_ground")
+size = Vector2(300, 72)
+style = 0
+
+[node name="G10" type="StaticBody2D" parent="Ground"]
+position = Vector2(5696, 288)
+script = ExtResource("3_ground")
+size = Vector2(124, 72)
+style = 0
+
+[node name="G11" type="StaticBody2D" parent="Ground"]
+position = Vector2(5916, 288)
+script = ExtResource("3_ground")
+size = Vector2(310, 72)
+style = 0
+
+[node name="G12" type="StaticBody2D" parent="Ground"]
+position = Vector2(6300, 288)
+script = ExtResource("3_ground")
+size = Vector2(500, 72)
+style = 0
+
+[node name="G13" type="StaticBody2D" parent="Ground"]
+position = Vector2(7000, 288)
+script = ExtResource("3_ground")
+size = Vector2(1240, 72)
+style = 0
+
+[node name="Ceiling1" type="StaticBody2D" parent="Ground"]
+position = Vector2(2850, 0)
+script = ExtResource("3_ground")
+size = Vector2(260, 128)
+style = 1
+
+[node name="Ceiling2" type="StaticBody2D" parent="Ground"]
+position = Vector2(4700, 0)
+script = ExtResource("3_ground")
+size = Vector2(260, 128)
+style = 1
+
+[node name="Ceiling3" type="StaticBody2D" parent="Ground"]
+position = Vector2(6350, 0)
+script = ExtResource("3_ground")
+size = Vector2(260, 128)
+style = 1
+
+[node name="Cliff" type="StaticBody2D" parent="Ground"]
+position = Vector2(8176, 32)
+script = ExtResource("3_ground")
+size = Vector2(64, 256)
+style = 1
+
+[node name="Traps" type="Node2D" parent="."]
+
+[node name="Trap1" parent="Traps" instance=ExtResource("4_spikes")]
+position = Vector2(420, 288)
+spike_count = 3
+trigger_zone = Vector2(-110, -90)
+arming_delay = 0.2
+
+[node name="FakeCheckpoint1" parent="Traps" instance=ExtResource("13_fakecp")]
+position = Vector2(660, 288)
+
+[node name="CrumbleA" parent="Traps" instance=ExtResource("5_crumble")]
+position = Vector2(812, 288)
+size = Vector2(128, 24)
+crumble_delay = 0.55
+
+[node name="CrumbleB" parent="Traps" instance=ExtResource("5_crumble")]
+position = Vector2(972, 288)
+size = Vector2(128, 24)
+crumble_delay = 0.55
+
+[node name="Saw1" parent="Traps" instance=ExtResource("6_saw")]
+position = Vector2(1280, 253)
+travel = Vector2(140, 0)
+speed = 150.0
+pause_time = 0.4
+
+[node name="Trapdoor1" parent="Traps" instance=ExtResource("7_trapdoor")]
+position = Vector2(1560, 288)
+size = Vector2(96, 32)
+
+[node name="FakeDoor" parent="Traps" instance=ExtResource("9_fakedoor")]
+position = Vector2(1780, 288)
+
+[node name="Spring" parent="Traps" instance=ExtResource("10_spring")]
+position = Vector2(1850, 288)
+
+[node name="CrumbleC" parent="Traps" instance=ExtResource("5_crumble")]
+position = Vector2(2270, 224)
+size = Vector2(128, 24)
+crumble_delay = 0.55
+
+[node name="DropBlock1" parent="Traps" instance=ExtResource("8_dropblock")]
+position = Vector2(2980, 169)
+
+[node name="TrapMid" parent="Traps" instance=ExtResource("4_spikes")]
+position = Vector2(3250, 288)
+spike_count = 3
+trigger_zone = Vector2(-110, -90)
+arming_delay = 0.18
+
+[node name="Trapdoor2" parent="Traps" instance=ExtResource("7_trapdoor")]
+position = Vector2(3700, 288)
+size = Vector2(96, 32)
+
+[node name="Trapdoor3" parent="Traps" instance=ExtResource("7_trapdoor")]
+position = Vector2(3920, 288)
+size = Vector2(96, 32)
+
+[node name="Saw2" parent="Traps" instance=ExtResource("6_saw")]
+position = Vector2(4180, 253)
+travel = Vector2(160, 0)
+speed = 150.0
+pause_time = 0.4
+
+[node name="SpikeWall1" parent="Traps" instance=ExtResource("22_wall")]
+position = Vector2(4720, 288)
+travel = 480.0
+speed = 150.0
+trigger_offset = 110.0
+
+[node name="FakeCheckpoint2" parent="Traps" instance=ExtResource("13_fakecp")]
+position = Vector2(5060, 288)
+
+[node name="TrapG9" parent="Traps" instance=ExtResource("4_spikes")]
+position = Vector2(5450, 288)
+spike_count = 3
+trigger_zone = Vector2(-110, -90)
+arming_delay = 0.18
+
+[node name="Trapdoor4" parent="Traps" instance=ExtResource("7_trapdoor")]
+position = Vector2(5600, 288)
+size = Vector2(96, 32)
+
+[node name="Trapdoor5" parent="Traps" instance=ExtResource("7_trapdoor")]
+position = Vector2(5820, 288)
+size = Vector2(96, 32)
+
+[node name="FakeCheckpoint3" parent="Traps" instance=ExtResource("13_fakecp")]
+position = Vector2(6100, 288)
+
+[node name="Pendulum1" parent="Traps" instance=ExtResource("19_pendulum")]
+position = Vector2(6480, 128)
+length = 140.0
+amplitude_deg = 55.0
+period = 3.0
+
+[node name="TrapLast" parent="Traps" instance=ExtResource("4_spikes")]
+position = Vector2(6660, 288)
+spike_count = 3
+trigger_zone = Vector2(-110, -90)
+arming_delay = 0.18
+
+[node name="CrumbleD" parent="Traps" instance=ExtResource("5_crumble")]
+position = Vector2(6832, 288)
+size = Vector2(128, 24)
+crumble_delay = 0.55
+
+[node name="TrapFinal" parent="Traps" instance=ExtResource("4_spikes")]
+position = Vector2(7200, 288)
+spike_count = 3
+trigger_zone = Vector2(-110, -90)
+arming_delay = 0.18
+
+[node name="FakeCheckpoint4" parent="Traps" instance=ExtResource("13_fakecp")]
+position = Vector2(7380, 288)
+
+[node name="ExitDoor" parent="Traps" instance=ExtResource("11_exit")]
+position = Vector2(7560, 288)
+
+[node name="Coins" type="Node2D" parent="."]
+
+[node name="Coin1" parent="Coins" instance=ExtResource("14_coin")]
+position = Vector2(660, 185)
+
+[node name="Coin2" parent="Coins" instance=ExtResource("14_coin")]
+position = Vector2(1648, 185)
+
+[node name="Coin3" parent="Coins" instance=ExtResource("14_coin")]
+position = Vector2(2314, 150)
+
+[node name="Coin4" parent="Coins" instance=ExtResource("14_coin")]
+position = Vector2(5060, 185)
+
+[node name="Coin5" parent="Coins" instance=ExtResource("14_coin")]
+position = Vector2(7380, 185)
+
+[node name="Checkpoints" type="Node2D" parent="."]
+
+[node name="CP1" parent="Checkpoints" instance=ExtResource("12_checkpoint")]
+position = Vector2(220, 288)
+
+[node name="CP2" parent="Checkpoints" instance=ExtResource("12_checkpoint")]
+position = Vector2(1200, 288)
+
+[node name="CP3" parent="Checkpoints" instance=ExtResource("12_checkpoint")]
+position = Vector2(1700, 288)
+
+[node name="CP4" parent="Checkpoints" instance=ExtResource("12_checkpoint")]
+position = Vector2(3540, 288)
+
+[node name="CP5" parent="Checkpoints" instance=ExtResource("12_checkpoint")]
+position = Vector2(4060, 288)
+
+[node name="CP6" parent="Checkpoints" instance=ExtResource("12_checkpoint")]
+position = Vector2(4460, 288)
+
+[node name="CP7" parent="Checkpoints" instance=ExtResource("12_checkpoint")]
+position = Vector2(5340, 288)
+
+[node name="CP8" parent="Checkpoints" instance=ExtResource("12_checkpoint")]
+position = Vector2(5950, 288)
+
+[node name="CP9" parent="Checkpoints" instance=ExtResource("12_checkpoint")]
+position = Vector2(6310, 288)
+
+[node name="CP10" parent="Checkpoints" instance=ExtResource("12_checkpoint")]
+position = Vector2(7040, 288)
+
+[node name="Player" parent="." instance=ExtResource("15_player")]
+position = Vector2(100, 288)
+
+[node name="SpawnPoint" type="Marker2D" parent="."]
+position = Vector2(100, 288)
+
+[node name="FX" type="Node2D" parent="."]
+
+[node name="UI" type="Node" parent="."]
+
+[node name="HUD" parent="UI" instance=ExtResource("16_hud")]
+
+[node name="PauseMenu" parent="UI" instance=ExtResource("17_pause")]
+
+[node name="LevelComplete" parent="UI" instance=ExtResource("18_complete")]

@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://tests/bot_route.gd" id="1_bot"]
+[ext_resource type="PackedScene" path="res://scenes/level_04.tscn" id="2_level"]
+
+[node name="BotPlaythroughL4" type="Node"]
+script = ExtResource("1_bot")
+level_scene = ExtResource("2_level")
+route_name = "Room 04 - The House Always Wins"
+jump_zones = Array[Vector2]([Vector2(340, 365), Vector2(570, 595), Vector2(735, 755), Vector2(900, 925), Vector2(1045, 1070), Vector2(1582, 1602), Vector2(2345, 2365), Vector2(2515, 2535), Vector2(2670, 2690), Vector2(3255, 3275), Vector2(3488, 3512), Vector2(3712, 3735), Vector2(4035, 4060), Vector2(4262, 4282), Vector2(4462, 4482), Vector2(4955, 4975), Vector2(5115, 5135), Vector2(5275, 5295), Vector2(5415, 5440), Vector2(5608, 5632), Vector2(6055, 6075), Vector2(6215, 6235), Vector2(6395, 6415), Vector2(6528, 6552)])

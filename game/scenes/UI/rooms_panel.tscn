@@ -25,9 +25,9 @@ color = Color(0.239216, 0.054902, 0.0, 0.72)
 [node name="Box" type="PanelContainer" parent="."]
 layout_mode = 0
 offset_left = 110.0
-offset_top = 62.0
+offset_top = 42.0
 offset_right = 530.0
-offset_bottom = 288.0
+offset_bottom = 322.0
 
 [node name="Margin" type="MarginContainer" parent="Box"]
 layout_mode = 2
@@ -38,7 +38,7 @@ theme_override_constants/margin_bottom = 2
 
 [node name="Layout" type="VBoxContainer" parent="Box/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="Title" type="Label" parent="Box/Margin/Layout"]
 layout_mode = 2
@@ -58,9 +58,9 @@ horizontal_alignment = 1
 [node name="List" type="VBoxContainer" parent="Box/Margin/Layout"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="BackButton" type="Button" parent="Box/Margin/Layout"]
-custom_minimum_size = Vector2(0, 28)
+custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 text = "BACK"

@@ -31,7 +31,7 @@ func _rebuild_credits() -> void:
 
 func _build_credits() -> void:
 	_section("GAME")
-	_body("BAITFALL - an original two-room trap platformer. Design, code, art direction and sound by the BAITFALL project. Built with Godot Engine 4.7.2 (MIT licence).")
+	_body("BAITFALL - an original five-room trap platformer. Design, code, art direction and sound by the BAITFALL project. Built with Godot Engine 4.7.2 (MIT licence).")
 	_section("SPRITE PACK")
 	_body("\"Levil Devil Assets\" by Eyoel Issayas. Free download from the author's official itch.io page: joel-tilet.itch.io/levil-devil-assets. That page does not publish explicit licence terms, so the pack is used with credit and gratitude. BAITFALL's logo, backgrounds, level layout and title are original and do not reuse the pack's scenes.")
 	_section("FONT")

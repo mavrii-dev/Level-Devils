@@ -73,17 +73,17 @@ func _rebuild() -> void:
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		card.add_theme_stylebox_override("panel", _card_style())
 		var margin := MarginContainer.new()
-		margin.add_theme_constant_override("margin_left", 10)
-		margin.add_theme_constant_override("margin_right", 8)
-		margin.add_theme_constant_override("margin_top", 6)
-		margin.add_theme_constant_override("margin_bottom", 6)
+		margin.add_theme_constant_override("margin_left", 8)
+		margin.add_theme_constant_override("margin_right", 6)
+		margin.add_theme_constant_override("margin_top", 3)
+		margin.add_theme_constant_override("margin_bottom", 3)
 		card.add_child(margin)
 		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 10)
+		row.add_theme_constant_override("separation", 8)
 		margin.add_child(row)
 		var text_box := VBoxContainer.new()
 		text_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		text_box.add_theme_constant_override("separation", 2)
+		text_box.add_theme_constant_override("separation", 0)
 		row.add_child(text_box)
 		var title_text := Locale.fmt("ROOM %02d  //  %s", [level_number, Locale.t(GameManager.level_title(level_number))])
 		text_box.add_child(UiStyle.make_label(title_text, Locale.label_size(12), TilePainter.RED, true))
@@ -99,7 +99,7 @@ func _rebuild() -> void:
 		var enter := Button.new()
 		enter.name = "Enter"
 		enter.text = Locale.t("ENTER")
-		enter.custom_minimum_size = Vector2(78, 28)
+		enter.custom_minimum_size = Vector2(70, 24)
 		enter.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		UiStyle.wire_buttons([enter])
 		enter.pressed.connect(_on_room_pressed.bind(level_number))

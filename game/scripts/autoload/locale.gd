@@ -36,7 +36,7 @@ const ZH := {
 	"QUIT": "退出",
 	"NO RECORD YET  //  THE FLOOR IS WAITING": "暂无记录  //  地板正等着你",
 	"BEST RUN  //  %d DEATHS  //  %s": "最佳记录  //  死亡 %d 次  //  %s",
-	"V1.1  //  TWO ROOMS. MANY BETRAYALS.": "V1.1  //  两个房间。无数背叛。",
+	"V1.2  //  FIVE ROOMS. NO MERCY.": "V1.2  //  五个房间。毫不留情。",
 	"ROOMS": "房间",
 	"EVERY DOOR REMEMBERS YOU.": "每一扇门都记得你。",
 	"ENTER": "进入",
@@ -64,8 +64,8 @@ const ZH := {
 	"FONT": "字体",
 	"AUDIO": "音频",
 	"THANKS": "致谢",
-	"BAITFALL - an original two-room trap platformer. Design, code, art direction and sound by the BAITFALL project. Built with Godot Engine 4.7.2 (MIT licence).":
-		"《BAITFALL》是一款原创的双房间陷阱平台游戏。设计、程序、美术方向与音效均由 BAITFALL 项目完成。使用 Godot Engine 4.7.2（MIT 许可）构建。",
+	"BAITFALL - an original five-room trap platformer. Design, code, art direction and sound by the BAITFALL project. Built with Godot Engine 4.7.2 (MIT licence).":
+		"《BAITFALL》是一款原创的五房间陷阱平台游戏。设计、程序、美术方向与音效均由 BAITFALL 项目完成。使用 Godot Engine 4.7.2（MIT 许可）构建。",
 	"\"Levil Devil Assets\" by Eyoel Issayas. Free download from the author's official itch.io page: joel-tilet.itch.io/levil-devil-assets. That page does not publish explicit licence terms, so the pack is used with credit and gratitude. BAITFALL's logo, backgrounds, level layout and title are original and do not reuse the pack's scenes.":
 		"《Levil Devil Assets》由 Eyoel Issayas 制作，可从作者官方 itch.io 页面（joel-tilet.itch.io/levil-devil-assets）免费下载。该页面未公布明确的许可条款，因此本作在使用时注明作者并致以谢意。BAITFALL 的标志、背景、关卡布局与标题均为原创，未沿用素材包中的场景。",
 	"Silkscreen by Jason Kottke and Fusion Pixel by TakWolf - both SIL Open Font License 1.1. Full licence texts ship in game/assets/fonts/.":
@@ -88,6 +88,9 @@ const ZH := {
 	"HOUSE RULES": "这里的规矩",
 	"House Rules": "这里的规矩",
 	"Second Thoughts": "三思而行",
+	"Bad Habits": "积习难改",
+	"The House Always Wins": "庄家通吃",
+	"No Way Out": "无路可逃",
 	"CHECKPOINT": "存档点",
 	"ROOM CLEAR": "房间通过",
 	"CRUMBS  %d/%d": "碎屑  %d/%d",
@@ -115,6 +118,12 @@ const ZH := {
 	"ONE MORE ROOM WOULD BE WORSE.": "再来一个房间会更糟。",
 	"ALMOST. AGAIN.": "差一点。再来。",
 	"IT'S STILL NOT PERSONAL.": "依然不是针对你。",
+	"YOU CALLED THAT A SHORTCUT.": "你管那叫捷径。",
+	"THE HOUSE DOESN'T LOSE.": "庄家从不输。",
+	"THE EXIT WATCHED YOU DIE.": "出口看着你死。",
+	"MUSCLE MEMORY. WRONG MEMORY.": "肌肉记忆。记错了。",
+	"ONE MORE ROOM. ONE MORE LIE.": "再来一个房间。再来一个谎言。",
+	"THE FLOOR HAS FLOOR PLANS.": "地板也有平面图。",
 
 	# --------------------------------------------------------------- results ----
 	"THE HOUSE LETS YOU GO. FOR NOW.": "房子放你走了。暂时。",

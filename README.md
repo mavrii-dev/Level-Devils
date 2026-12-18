@@ -2,8 +2,9 @@
 
 **THE FLOOR IS LYING TO YOU.**
 
-A small, complete 2D trap-platformer built with **Godot 4.7.2 + GDScript**. Two rooms,
-many betrayals, no mercy. You walk right, the room lies to you, you die, you try again.
+A small, complete 2D trap-platformer built with **Godot 4.7.2 + GDScript**. Five rooms,
+many betrayals, no mercy. You walk right, the room lies to you, you die, you try again —
+and the rooms get longer and harder every time the house lets you through.
 
 BAITFALL is an original game inspired by the *idea* of the trap-platformer (the "the level is
 trolling you" genre popularised by Level Devil). The name, level layout, writing, logo,
@@ -48,7 +49,7 @@ moment you press it, and the choice is saved to `user://baitfall_settings.cfg`.
 How it works: the `Locale` autoload (`game/scripts/autoload/locale.gd`) holds the
 English → Chinese table in code and registers it with `TranslationServer`, so Godot's
 normal auto-translation covers every `.tscn` label with no extra wiring. Strings composed
-in script call `Locale.t()` / `Locale.fmt()`. Chinese glyphs come from a 55 KiB subset of
+in script call `Locale.t()` / `Locale.fmt()`. Chinese glyphs come from a 58 KiB subset of
 the Fusion Pixel 12px typeface attached as a **fallback** to both Silkscreen faces, and
 any control showing Chinese is bumped from 8 px to the CJK grid's 12 px so it stays
 legible. To add or change Chinese text, edit the `ZH` table and re-run
@@ -59,12 +60,14 @@ so the subset keeps up with the new glyphs.
 
 ## What's in the rooms
 
-The game has **two rooms** reached from the main menu: **PLAY** starts Room 01, and the
+The game has **five rooms** reached from the main menu: **PLAY** starts Room 01, and the
 **ROOMS** tile opens a room list with each room's title and saved best run (fewest deaths,
-then fastest time). Clearing Room 01 from the results screen offers **NEXT ROOM**; the
-final room hides that button and ends on the closing line. Best runs are stored per room
-in `user://baitfall_settings.cfg` (a pre-Room-02 save with only `best_deaths`/`best_time`
-is migrated to Room 01's record).
+then fastest time). Clearing any room from the results screen offers **NEXT ROOM** for
+the next one; the final room hides that button and ends on the closing line. Each room is
+strictly longer than the last: **3856 → 4640 → 5840 → 7040 → 8240 px** wide, with more
+checkpoints, crumbs, mimics and hazards. Best runs are stored per room in
+`user://baitfall_settings.cfg` (a pre-Room-02 save with only `best_deaths`/`best_time` is
+migrated to Room 01's record).
 
 **Level 01 — "House Rules"** is a single left-to-right room with a visible exit and a
 steady difficulty ramp:
@@ -107,6 +110,47 @@ floating over it). Room 02's route:
 Room 02 has 3 crumbs, 6 real checkpoints and 2 mimics. It shares the same `scripts/level.gd`
 controller via scene exports (`level_number`, `level_title`, `bounds`, `kill_y`).
 
+**Level 03 — "Bad Habits"** (5840 px, clock motif) is the detention-room follow-up, built
+around two new mechanics plus the house's old tricks:
+
+1. **Conveyor belt** (`scenes/traps/conveyor_belt.tscn`) — a real treadmill sensor that
+   drags a grounded player backwards while the chevrons move underfoot. You have to lean
+   into it or take the upper bypass.
+2. **Pendulum blade** (`scenes/traps/pendulum_blade.tscn`) — a ceiling-hung saw on a
+   140 px arm swinging through a 110° arc. The bob is a real circular `Area2D` hazard; it
+   resets its swing every time the room does. Wait for the bob to park on the left, then
+   sprint under it.
+3. The rest of the room remixes hidden spikes, a trapdoor, a collapsing ridge, a saw, a
+   crusher, a spring route and the fleeing exit to keep the escalation honest.
+
+Room 03 has 3 crumbs, 6 real checkpoints and 4 mimics.
+
+**Level 04 — "The House Always Wins"** (7040 px, playing-card motif) stacks the new ideas
+into a card-table gauntlet:
+
+1. **Blink platforms** (`scenes/traps/blink_platform.tscn`) — playing-card bridges that
+   are solid, flicker a warning, then flip out of existence for just under a second. Three
+   of them form the pit crossing over a conveyor and a pendulum gate; stand on one as it
+   vanishes and the pit takes you.
+2. Conveyor, pendulum, trapdoors, crumbling slabs, upper-ledge spring routes, mimics in
+   the dark and a crusher finale.
+
+Room 04 has 4 crumbs, 8 real checkpoints and 4 mimics.
+
+**Level 05 — "No Way Out"** (8240 px, gate-bar motif) is the longest and meanest room:
+
+1. **Spike wall** (`scenes/traps/spike_wall.tscn`) — a dormant gate that wakes when you
+   cross its trigger and sweeps 480 px along the floor at 150 px/s. A mimic lantern sits
+   right in the chase lane, so jumping blind gets you skewered; the wall retreats to dormancy
+   on every respawn.
+2. A final pendulum gate, five trapdoors, extra hidden spikes and the cruelest density of
+   everything the earlier rooms taught you.
+
+Room 05 has 5 crumbs, 10 real checkpoints and 4 mimics. Every room shares the same
+`scripts/level.gd` controller via scene exports (`level_number`, `level_title`, `bounds`,
+`kill_y`, `room_color`, `motif`), and all four new trap scripts are listed below under
+`scripts/traps/`.
+
 ### Feel
 
 - Coyote time (0.10 s) and jump buffering (0.12 s) so platforming is forgiving.
@@ -130,6 +174,9 @@ game/
     main_menu.tscn       flame banner, logo, five icon tiles (PLAY / ROOMS / OPTIONS / CREDITS / QUIT)
     level_01.tscn        Room 01: geometry, trap instances, coins, checkpoints
     level_02.tscn        Room 02: longer layout, remixed traps, two mimic lanterns
+    level_03.tscn        Room 03: conveyor belt, pendulum blade, clock theme
+    level_04.tscn        Room 04: blink card bridges, conveyor, pendulum, cards theme
+    level_05.tscn        Room 05: chasing spike wall, pendulum finale, bars theme
     player.tscn          CharacterBody2D player
     traps/               one scene per trap (spikes, crumble, saw, spring, mimic lantern, ...)
     UI/                  HUD, pause, settings, credits, rooms panel, level complete
@@ -153,9 +200,12 @@ game/
     audio/               Python synthesiser for every sound and music loop
     fonts/               CJK subset builder (locale.gd -> FusionPixel12-zh_hans.ttf)
   tests/
-    test_runner.tscn     89 automated gameplay, progression, menu + localisation checks
+    test_runner.tscn     135 automated gameplay, progression, menu + localisation checks
     bot_playthrough.tscn scripted full run of Room 01
     bot_playthrough_l2.tscn scripted full run of Room 02
+    bot_playthrough_l3.tscn scripted full run of Room 03
+    bot_playthrough_l4.tscn scripted full run of Room 04
+    bot_playthrough_l5.tscn scripted full run of Room 05
     screenshot_tour.tscn visual QA tour (need a display)
 ```
 
@@ -179,21 +229,30 @@ The project ships with headless checks (no display needed):
 godot --headless --path game res://tests/test_runner.tscn --quit-after 6000
 godot --headless --path game res://tests/bot_playthrough.tscn --quit-after 6000
 godot --headless --path game res://tests/bot_playthrough_l2.tscn --quit-after 7000
+godot --headless --path game res://tests/bot_playthrough_l3.tscn --quit-after 10000
+godot --headless --path game res://tests/bot_playthrough_l4.tscn --quit-after 10000
+godot --headless --path game res://tests/bot_playthrough_l5.tscn --quit-after 10000
 ```
 
-`test_runner` asserts 89 behaviours across both rooms: landing, movement, jump,
+`test_runner` asserts 135 behaviours across all five rooms: landing, movement, jump,
 checkpoints, coins/HUD, pit death and respawn, pop spikes, crumbling platforms, the saw,
 the trapdoor, the crusher, the fake door, the spring→upper-ledge routes, the exit
 flee + completion overlay, Room 02's mimic lantern (disguise → telegraph → fangs → death
-without becoming a checkpoint → reset), Room 02's trapdoor and spring, per-room records
-and the NEXT ROOM button, old single-room record migration, the main-menu rooms panel (both titles, best runs, live
-language switch, choosing Room 02), plus the Chinese locale (translations, format
-strings, every table glyph present in the subset font, and the 8 px → 12 px CJK size
-bump and restore). The runner snapshots and restores your saved best runs and language.
+without becoming a checkpoint → reset), the new Room 03–05 mechanics (pendulum swing,
+kill under the pivot and reset; conveyor drag; blink platform timing/fall/reset; spike
+wall trigger, sweep, kill and retreat), per-room room boots, strictly increasing widths,
+trap/checkpoint/mimic counts, motif checks, per-room records and the NEXT ROOM button,
+old single-room record migration, the main-menu rooms panel (all five titles, best runs,
+live language switch, choosing Rooms 02 and 05), plus the Chinese locale (translations,
+format strings, every table glyph present in the subset font, and the 8 px → 12 px CJK
+size bump and restore). The runner snapshots and restores your saved best runs and
+language.
 
 `bot_playthrough` drives the real input actions through Room 01 (`VERDICT: COMPLETED`,
 ~17 s, zero deaths); `bot_playthrough_l2` does the same for Room 02 (~22 s, zero deaths,
-3/3 crumbs).
+3/3 crumbs); `bot_playthrough_l3`, `_l4` and `_l5` complete Rooms 03–05 (~30.6 s,
+~39.8 s and ~40.3 s, zero deaths), using the shared `tests/bot_route.gd` logic for saws,
+pendulums and blink platforms.
 
 Visual QA (needs a display):
 
@@ -205,8 +264,9 @@ godot --path game res://tests/screenshot_tour.tscn    # every screen in one pass
 
 They write 640×360 PNGs to `/tmp/opencode/shots`. On a shared desktop use
 `xvfb-run -a --server-args="-screen 0 1280x720x24" godot ...` so real keypresses can't
-leak into the captures. The tour covers the intro, menu, settings, credits, both rooms'
-set pieces, pause, completion overlays and the rooms panel. Append `-- zh` to
+leak into the captures. The tour covers the intro, menu, settings, credits, all five rooms'
+set pieces (including the pendulum, conveyor, blinking cards and spike-wall chase), pause,
+completion overlays and the five-room panel. Append `-- zh` to
 `screenshot_tour.tscn` to run the whole tour in Chinese (`/tmp/opencode/shots_zh`); the
 tour also presses the LANGUAGE toggle in settings and captures the switch in both
 directions, then restores the tour's language for the Room 02 shots.
@@ -226,6 +286,9 @@ Everything is flat, warm and deliberately plain:
 | menu amber | `#ffac32` | menu field |
 | platform gold | `#f8c74e` | solid blocks, no outlines |
 | hazard/UI red | `#6d1200` | traps, text, chrome |
+| Room 03 field | `#b06f10` | clock-themed detention room |
+| Room 04 field | `#8c3a20` | card-table room |
+| Room 05 field | `#4f3a1e` | gate-bar final room |
 | cream | `#ffeab6` | highlights, exit door |
 
 There are no gradients, textures, rivets or parallax layers. Blocks are drawn as flat

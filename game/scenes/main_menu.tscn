@@ -127,7 +127,7 @@ offset_bottom = 354.0
 theme_override_colors/font_color = Color(0.427451, 0.070588, 0.0, 0.7)
 theme_override_fonts/font = ExtResource("6_bold")
 theme_override_font_sizes/font_size = 8
-text = "V1.1  //  TWO ROOMS. MANY BETRAYALS."
+text = "V1.2  //  FIVE ROOMS. NO MERCY."
 horizontal_alignment = 1
 
 [node name="SettingsPanel" parent="." instance=ExtResource("7_settings")]

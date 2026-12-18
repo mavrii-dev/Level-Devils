@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://tests/bot_route.gd" id="1_bot"]
+[ext_resource type="PackedScene" path="res://scenes/level_05.tscn" id="2_level"]
+
+[node name="BotPlaythroughL5" type="Node"]
+script = ExtResource("1_bot")
+level_scene = ExtResource("2_level")
+route_name = "Room 05 - No Way Out"
+jump_zones = Array[Vector2]([Vector2(340, 365), Vector2(570, 595), Vector2(735, 755), Vector2(900, 925), Vector2(1045, 1070), Vector2(1522, 1542), Vector2(2185, 2205), Vector2(2355, 2375), Vector2(2515, 2535), Vector2(3160, 3180), Vector2(3355, 3378), Vector2(3658, 3682), Vector2(3880, 3898), Vector2(4555, 4578), Vector2(4988, 5012), Vector2(5165, 5180), Vector2(5365, 5390), Vector2(5560, 5580), Vector2(5780, 5798), Vector2(6008, 6032), Vector2(6180, 6208), Vector2(6575, 6600), Vector2(6760, 6790), Vector2(6915, 6940), Vector2(7110, 7135), Vector2(7300, 7325)])

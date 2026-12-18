@@ -11,6 +11,9 @@ const SCENE_MENU := "res://scenes/main_menu.tscn"
 const LEVELS := [
 	{"scene": "res://scenes/level_01.tscn", "title": "House Rules"},
 	{"scene": "res://scenes/level_02.tscn", "title": "Second Thoughts"},
+	{"scene": "res://scenes/level_03.tscn", "title": "Bad Habits"},
+	{"scene": "res://scenes/level_04.tscn", "title": "The House Always Wins"},
+	{"scene": "res://scenes/level_05.tscn", "title": "No Way Out"},
 ]
 
 const FADE_COLOR := Color("2a0800")

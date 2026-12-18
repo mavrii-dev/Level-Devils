@@ -1,6 +1,6 @@
 class_name Level
 extends Node2D
-## Shared room controller (Level 01 "House Rules", Level 02 "Second Thoughts").
+## Shared room controller for all five rooms (Level 01-05).
 ## Owns the game flow: HUD, pause, death/respawn, trap resets, checkpoints, coins
 ## and the exit-door celebration. Each room scene sets the exported metadata below.
 ##
@@ -30,6 +30,15 @@ const QUIPS_ROOM_2: Array[String] = [
 	"ONE MORE ROOM WOULD BE WORSE.",
 	"ALMOST. AGAIN.",
 	"IT'S STILL NOT PERSONAL.",
+]
+
+const QUIPS_ROOM_3: Array[String] = [
+	"YOU CALLED THAT A SHORTCUT.",
+	"THE HOUSE DOESN'T LOSE.",
+	"THE EXIT WATCHED YOU DIE.",
+	"MUSCLE MEMORY. WRONG MEMORY.",
+	"ONE MORE ROOM. ONE MORE LIE.",
+	"THE FLOOR HAS FLOOR PLANS.",
 ]
 
 const STATE_PLAYING := "playing"
@@ -120,7 +129,11 @@ func _on_player_died(pos: Vector2) -> void:
 	_seq += 1
 	deaths += 1
 	hud.set_deaths(deaths, true)
-	var quips: Array[String] = QUIPS_ROOM_2 if level_number >= 2 else QUIPS_ROOM_1
+	var quips: Array[String] = QUIPS_ROOM_1
+	if level_number >= 3:
+		quips = QUIPS_ROOM_3
+	elif level_number >= 2:
+		quips = QUIPS_ROOM_2
 	hud.show_quip(Locale.t(quips[(deaths - 1) % quips.size()]))
 	AudioManager.play_sfx("death", 0.03)
 	player.camera.shake(5.0, 0.28)

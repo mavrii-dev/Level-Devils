@@ -11,6 +11,9 @@ const INTRO := preload("res://scenes/intro.tscn")
 const MENU := preload("res://scenes/main_menu.tscn")
 const LEVEL := preload("res://scenes/level_01.tscn")
 const LEVEL2 := preload("res://scenes/level_02.tscn")
+const LEVEL3 := preload("res://scenes/level_03.tscn")
+const LEVEL4 := preload("res://scenes/level_04.tscn")
+const LEVEL5 := preload("res://scenes/level_05.tscn")
 
 var SHOTS := SHOTS_EN
 var _current: Node
@@ -156,6 +159,9 @@ func _tour() -> void:
 	GameManager.records = {
 		1: {"deaths": 3, "time": 24.5},
 		2: {"deaths": 5, "time": 33.2},
+		3: {"deaths": 7, "time": 52.4},
+		4: {"deaths": 11, "time": 71.8},
+		5: {"deaths": 16, "time": 98.6},
 	}
 	await _boot(MENU)
 	await _wait(0.5)
@@ -216,7 +222,7 @@ func _tour() -> void:
 	await _wait(0.5)
 	await _snap("29_l2_exit_lantern")
 
-	# room 02 clear overlay (final room: no NEXT ROOM button)
+	# room 02 clear overlay (room 05 exists, so NEXT ROOM is offered)
 	await _boot(LEVEL2)
 	await _wait(2.9)
 	var l2 := level()
@@ -234,6 +240,75 @@ func _tour() -> void:
 	l2.player.global_position = Vector2(door2.global_position.x, 288)
 	await _wait(2.6)
 	await _snap("30_l2_complete")
+
+	# ------------------------------------------------------------- room 03 ----
+	# Detention-clock backdrop, treadmill belt and a swinging saw pendulum.
+	await _boot(LEVEL3)
+	await _wait(0.7)
+	await _snap("31_l3_start")
+	await _boot(LEVEL3)
+	await _wait(2.9)
+	level().player.global_position = Vector2(2725, 288)
+	_snap_camera()
+	await _wait(0.35)
+	await _snap("32_l3_conveyor")
+	await _boot(LEVEL3)
+	await _wait(2.9)
+	level().player.global_position = Vector2(2862, 288)
+	_snap_camera()
+	await _wait(0.5)
+	await _snap("33_l3_pendulum")
+
+	# ------------------------------------------------------------- room 04 ----
+	# Card-room pips, a pendulum gate and blinking playing-card platforms.
+	await _boot(LEVEL4)
+	await _wait(0.7)
+	await _snap("34_l4_start")
+	await _boot(LEVEL4)
+	await _wait(2.9)
+	level().player.global_position = Vector2(2884, 288)
+	_snap_camera()
+	await _wait(0.4)
+	await _snap("35_l4_pendulum")
+	await _boot(LEVEL4)
+	await _wait(1.1)
+	level().player.global_position = Vector2(4940, 288)
+	_snap_camera()
+	await _wait(0.2)
+	await _snap("36_l4_blink_cards")
+	await _wait(1.45)  # the cards flip out and leave the pit exposed
+	await _snap("37_l4_cards_off")
+
+	# ------------------------------------------------------------- room 05 ----
+	# Gate-bar backdrop, a chasing spike wall and the final pendulum gate.
+	await _boot(LEVEL5)
+	await _wait(0.7)
+	await _snap("38_l5_start")
+	await _boot(LEVEL5)
+	await _wait(2.9)
+	level().player.global_position = Vector2(4840, 288)
+	await _wait(0.1)
+	level().player.global_position = Vector2(4905, 288)
+	_snap_camera()
+	await _wait(0.55)
+	await _snap("39_l5_spike_wall")
+	await _boot(LEVEL5)
+	await _wait(2.9)
+	level().player.global_position = Vector2(6335, 288)
+	_snap_camera()
+	await _wait(0.5)
+	await _snap("40_l5_finale_pendulum")
+	# room 05 clear overlay: final room, so no NEXT ROOM button
+	await _boot(LEVEL5)
+	await _wait(2.9)
+	var l5 := level()
+	var door5: ExitDoor = l5.get_node("Traps/ExitDoor")
+	door5._flee_remaining = 0
+	door5._set_trigger_enabled(true)
+	await _wait(0.2)
+	l5.player.global_position = Vector2(door5.global_position.x, 288)
+	await _wait(2.6)
+	await _snap("41_l5_complete")
 
 
 func level() -> Level:

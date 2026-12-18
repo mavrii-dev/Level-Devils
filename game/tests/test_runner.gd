@@ -1,11 +1,14 @@
 extends Node
-## Headless smoke/regression tests for BAITFALL's first room.
+## Headless smoke/regression tests for BAITFALL's five rooms.
 ## Run with:
 ##   godot --headless --path game res://tests/test_runner.tscn
 ## Each group boots a fresh level so traps and deaths cannot leak between checks.
 
 const LEVEL_SCENE := preload("res://scenes/level_01.tscn")
 const LEVEL2_SCENE := preload("res://scenes/level_02.tscn")
+const LEVEL3_SCENE := preload("res://scenes/level_03.tscn")
+const LEVEL4_SCENE := preload("res://scenes/level_04.tscn")
+const LEVEL5_SCENE := preload("res://scenes/level_05.tscn")
 const MENU_SCENE := preload("res://scenes/main_menu.tscn")
 const COMPLETE_SCENE := preload("res://scenes/UI/level_complete.tscn")
 
@@ -37,6 +40,11 @@ func _ready() -> void:
 	await _test_fake_checkpoint()
 	await _test_level_02_hazards()
 	await _test_level_02_spring()
+	await _test_new_rooms_boot()
+	await _test_pendulum()
+	await _test_conveyor()
+	await _test_blink_platform()
+	await _test_spike_wall()
 	await _test_progression()
 	await _test_rooms_panel()
 	await _test_locale()
@@ -329,21 +337,172 @@ func _test_level_02_spring() -> void:
 	_check("L2: spring carries the player onto upper slab 1", landed_high, "pos=%s" % str(p.global_position))
 
 
+func _count_kind(root: Node, cls: Variant) -> int:
+	var n := 0
+	for node in root.get_children():
+		if is_instance_of(node, cls):
+			n += 1
+	return n
+
+
+func _test_new_rooms_boot() -> void:
+	await _fresh(LEVEL3_SCENE)
+	_check("L3: boots as room 03", level.level_number == 3 and level.level_title == "Bad Habits", "%d %s" % [level.level_number, level.level_title])
+	_check("L3: bounds are wider than room 02", level.bounds.size == Vector2(5840, 360), str(level.bounds.size))
+	_check("L3: three crumbs are tracked", level.total_coins == 3, str(level.total_coins))
+	_check("L3: six real checkpoints", get_tree().get_nodes_in_group("checkpoints").size() == 6, str(get_tree().get_nodes_in_group("checkpoints").size()))
+	_check("L3: pendulum and conveyor are present", level.get_node_or_null("Traps/Pendulum1") is PendulumBlade and level.get_node_or_null("Traps/Conveyor1") is ConveyorBelt)
+	_check("L3: backdrop carries the clock motif", (level.get_node("Background/Backdrop") as Backdrop).motif == "clock", (level.get_node("Background/Backdrop") as Backdrop).motif)
+	_check("L3: exit door exists", level.get_node_or_null("Traps/ExitDoor") is ExitDoor)
+
+	await _fresh(LEVEL4_SCENE)
+	_check("L4: boots as room 04", level.level_number == 4 and level.level_title == "The House Always Wins", "%d %s" % [level.level_number, level.level_title])
+	_check("L4: bounds are wider than room 03", level.bounds.size == Vector2(7040, 360), str(level.bounds.size))
+	_check("L4: four crumbs are tracked", level.total_coins == 4, str(level.total_coins))
+	_check("L4: eight real checkpoints", get_tree().get_nodes_in_group("checkpoints").size() == 8, str(get_tree().get_nodes_in_group("checkpoints").size()))
+	_check("L4: three blink cards build the bridge", get_tree().get_nodes_in_group("blink_platforms").size() == 3, str(get_tree().get_nodes_in_group("blink_platforms").size()))
+	_check("L4: pendulum, conveyor and four mimics are present", level.get_node_or_null("Traps/Pendulum1") is PendulumBlade and level.get_node_or_null("Traps/Conveyor1") is ConveyorBelt and _count_kind(level.get_node("Traps"), FakeCheckpoint) == 4, str(_count_kind(level.get_node("Traps"), FakeCheckpoint)))
+	_check("L4: backdrop carries the cards motif", (level.get_node("Background/Backdrop") as Backdrop).motif == "cards", (level.get_node("Background/Backdrop") as Backdrop).motif)
+	_check("L4: exit door exists", level.get_node_or_null("Traps/ExitDoor") is ExitDoor)
+
+	await _fresh(LEVEL5_SCENE)
+	_check("L5: boots as room 05", level.level_number == 5 and level.level_title == "No Way Out", "%d %s" % [level.level_number, level.level_title])
+	_check("L5: bounds are wider than room 04", level.bounds.size == Vector2(8240, 360), str(level.bounds.size))
+	_check("L5: five crumbs are tracked", level.total_coins == 5, str(level.total_coins))
+	_check("L5: ten real checkpoints", get_tree().get_nodes_in_group("checkpoints").size() == 10, str(get_tree().get_nodes_in_group("checkpoints").size()))
+	_check("L5: spike wall and five trapdoors are present", level.get_node_or_null("Traps/SpikeWall1") is SpikeWall and _count_kind(level.get_node("Traps"), Trapdoor) == 5, str(_count_kind(level.get_node("Traps"), Trapdoor)))
+	_check("L5: pendulum guards the final stretch", level.get_node_or_null("Traps/Pendulum1") is PendulumBlade)
+	_check("L5: backdrop carries the bars motif", (level.get_node("Background/Backdrop") as Backdrop).motif == "bars", (level.get_node("Background/Backdrop") as Backdrop).motif)
+	_check("L5: exit door exists", level.get_node_or_null("Traps/ExitDoor") is ExitDoor)
+
+
+func _test_pendulum() -> void:
+	await _fresh(LEVEL3_SCENE)
+	var pen: PendulumBlade = level.get_node("Traps/Pendulum1")
+	var hazard: Area2D = pen.get_node("Arm/Hazard")
+	_check("pendulum bob is a real hazard area", hazard.is_in_group("hazard") and hazard.collision_layer == 4 and hazard.monitorable and hazard.get_node("Shape").shape is CircleShape2D)
+	var x0 := pen.bob_world().x
+	var waited := 0.0
+	while waited < 1.0 and absf(pen.bob_world().x - x0) < 30.0:
+		await get_tree().physics_frame
+		waited += 1.0 / 60.0
+	_check("pendulum swings its saw bob", absf(pen.bob_world().x - x0) >= 30.0, "dx=%.1f" % (pen.bob_world().x - x0))
+	level.player.global_position = Vector2(pen.global_position.x, 288)
+	waited = 0.0
+	while level.deaths < 1 and waited < 2.6:
+		await get_tree().physics_frame
+		waited += 1.0 / 60.0
+	_check("pendulum blade kills an idle player under the pivot", level.deaths == 1, "deaths=%d" % level.deaths)
+	waited = 0.0
+	while level.state != Level.STATE_PLAYING and waited < 1.6:
+		await get_tree().physics_frame
+		waited += 1.0 / 60.0
+	_check("pendulum resets its swing on respawn", pen._t < 0.35 and level.state == Level.STATE_PLAYING, "t=%.2f" % pen._t)
+
+
+func _test_conveyor() -> void:
+	await _fresh(LEVEL3_SCENE)
+	var belt: ConveyorBelt = level.get_node("Traps/Conveyor1")
+	var p := level.player
+	_check("conveyor exposes a player sensor", belt.get_node_or_null("Sensor") is Area2D and belt.get_node("Sensor").collision_layer == 8)
+	p.global_position = Vector2(2724, 288)
+	await _frames(2)
+	var x0 := p.global_position.x
+	await _frames(60)
+	_check("conveyor drags a standing player backwards", p.is_on_floor() and p.global_position.x < x0 - 40.0, "x0=%.0f x=%.0f" % [x0, p.global_position.x])
+
+
+func _test_blink_platform() -> void:
+	await _fresh(LEVEL4_SCENE)
+	var blink: BlinkPlatform = level.get_node("Traps/BlinkD")
+	_check("blink card starts solid with time to cross", blink.is_solid() and blink.time_until_off() > 2.0, "t=%.2f" % blink.time_until_off())
+	_check("blink card is a real static body on the world layer", blink is StaticBody2D and blink.collision_layer == 1 and blink.get_node("Shape").shape is RectangleShape2D)
+	await _wait(2.72)
+	_check("blink card flips out after its on-time", not blink.is_solid() and blink.modulate.a < 0.05, "solid=%s" % str(blink.is_solid()))
+	await _wait(0.95)
+	_check("blink card pops back in after its off-time", blink.is_solid() and blink.time_until_off() > 2.0, "t=%.2f" % blink.time_until_off())
+	# standing on a card when it flips drops the player to their death
+	await _fresh(LEVEL4_SCENE)
+	blink = level.get_node("Traps/BlinkD")
+	level.player.global_position = Vector2(blink.global_position.x + 64.0, 288)
+	await _wait(2.78)
+	var waited := 0.0
+	while level.deaths < 1 and waited < 1.4:
+		await get_tree().physics_frame
+		waited += 1.0 / 60.0
+	_check("card flipping under the player drops them into the pit", level.deaths >= 1, "deaths=%d" % level.deaths)
+	waited = 0.0
+	while level.state != Level.STATE_PLAYING and waited < 1.8:
+		await get_tree().physics_frame
+		waited += 1.0 / 60.0
+	_check("blink card resets to solid after a death", blink.is_solid() and level.state == Level.STATE_PLAYING, "solid=%s" % str(blink.is_solid()))
+
+
+func _test_spike_wall() -> void:
+	await _fresh(LEVEL5_SCENE)
+	var wall: SpikeWall = level.get_node("Traps/SpikeWall1")
+	var hazard: Area2D = wall.get_node("Hazard")
+	await _frames(2)
+	_check("spike wall waits dormant and hidden", wall.is_dormant() and not wall.visible and wall.get_node("Hazard/Shape").disabled)
+	_check("spike wall hazard is a real layer-4 area", hazard.is_in_group("hazard") and hazard.collision_layer == 4)
+	level.player.global_position = Vector2(4840, 288)
+	await _frames(4)
+	_check("crossing the trigger wakes the spike wall", wall.is_chasing() and wall.visible and not wall.get_node("Hazard/Shape").disabled, "chasing=%s vis=%s" % [str(wall.is_chasing()), str(wall.visible)])
+	var x0 := wall.position.x
+	await _wait(0.4)
+	_check("spike wall sweeps along the floor", wall.position.x > x0 + 35.0, "dx=%.1f" % (wall.position.x - x0))
+	level.player.global_position = Vector2(wall.position.x + 70.0, 288)
+	var waited := 0.0
+	while level.deaths < 1 and waited < 1.4:
+		await get_tree().physics_frame
+		waited += 1.0 / 60.0
+	_check("spike wall catches a stationary player", level.deaths >= 1, "deaths=%d" % level.deaths)
+	waited = 0.0
+	while level.state != Level.STATE_PLAYING and waited < 1.8:
+		await get_tree().physics_frame
+		waited += 1.0 / 60.0
+	_check("spike wall retreats to dormant on respawn", wall.is_dormant() and not wall.visible and absf(wall.position.x - 4720.0) < 1.0 and level.state == Level.STATE_PLAYING, "x=%.0f" % wall.position.x)
+
+
 func _test_progression() -> void:
-	_check("two rooms are registered", GameManager.level_count() == 2, str(GameManager.level_count()))
-	_check("rooms map to their scenes", GameManager.level_scene(1).ends_with("level_01.tscn") and GameManager.level_scene(2).ends_with("level_02.tscn"))
-	_check("only room 01 has a next room", GameManager.has_next_level(1) and not GameManager.has_next_level(2) and not GameManager.has_next_level(3))
-	_check("room titles are set", GameManager.level_title(1) == "House Rules" and GameManager.level_title(2) == "Second Thoughts")
+	_check("five rooms are registered", GameManager.level_count() == 5, str(GameManager.level_count()))
+	var mapped := true
+	for n in range(1, 6):
+		mapped = mapped and GameManager.level_scene(n).ends_with("level_%02d.tscn" % n)
+	_check("rooms map to their scenes", mapped)
+	var next_ok := true
+	for n in range(1, 5):
+		next_ok = next_ok and GameManager.has_next_level(n)
+	next_ok = next_ok and not GameManager.has_next_level(5) and not GameManager.has_next_level(6)
+	_check("rooms 01-04 have a next room, room 05 is the last", next_ok)
+	_check("room titles are set", GameManager.level_title(1) == "House Rules" and GameManager.level_title(2) == "Second Thoughts" and GameManager.level_title(3) == "Bad Habits" and GameManager.level_title(4) == "The House Always Wins" and GameManager.level_title(5) == "No Way Out")
+
+	# Widths come from the actual room scenes and must grow with every clear.
+	var scenes: Array[PackedScene] = [LEVEL_SCENE, LEVEL2_SCENE, LEVEL3_SCENE, LEVEL4_SCENE, LEVEL5_SCENE]
+	var widths: Array[float] = []
+	var numbers: Array[int] = []
+	for scn in scenes:
+		var probe := scn.instantiate() as Level
+		widths.append(probe.bounds.size.x)
+		numbers.append(probe.level_number)
+		probe.free()
+	var ramp_ok := numbers == [1, 2, 3, 4, 5]
+	for i in range(1, widths.size()):
+		ramp_ok = ramp_ok and widths[i] > widths[i - 1]
+	_check("each room is longer than the last", ramp_ok, str(widths))
 
 	# Per-room records, exercised in memory so the real saved bests stay untouched.
 	var saved: Dictionary = GameManager.records.duplicate(true)
 	GameManager.records = {}
 	_check("room 01 first clear is a new best", GameManager.submit_result(1, 5, 30.0))
 	_check("room 02 first clear is a new best", GameManager.submit_result(2, 9, 40.0))
+	_check("room 03 first clear is a new best", GameManager.submit_result(3, 12, 60.0))
+	_check("room 04 first clear is a new best", GameManager.submit_result(4, 15, 80.0))
+	_check("room 05 first clear is a new best", GameManager.submit_result(5, 20, 100.0))
 	_check("a slower run does not beat the room record", not GameManager.submit_result(2, 9, 45.0))
 	_check("fewer deaths beats the room record", GameManager.submit_result(2, 4, 50.0))
-	_check("records are stored per room", GameManager.best_deaths_for(1) == 5 and GameManager.best_deaths_for(2) == 4, "%d %d" % [GameManager.best_deaths_for(1), GameManager.best_deaths_for(2)])
-	_check("rooms cleared counts both rooms", GameManager.rooms_cleared() == 2 and is_equal_approx(GameManager.best_time_for(2), 50.0))
+	_check("records are stored per room", GameManager.best_deaths_for(1) == 5 and GameManager.best_deaths_for(2) == 4 and GameManager.best_deaths_for(5) == 20, "%d %d %d" % [GameManager.best_deaths_for(1), GameManager.best_deaths_for(2), GameManager.best_deaths_for(5)])
+	_check("rooms cleared counts all five rooms", GameManager.rooms_cleared() == 5 and is_equal_approx(GameManager.best_time_for(2), 50.0))
 
 	# Config records: current per-room keys and migration of the old single-room save.
 	var legacy := ConfigFile.new()
@@ -356,8 +515,10 @@ func _test_progression() -> void:
 	current.set_value("records", "level_1_time", 20.0)
 	current.set_value("records", "level_2_deaths", 4)
 	current.set_value("records", "level_2_time", 30.0)
+	current.set_value("records", "level_5_deaths", 8)
+	current.set_value("records", "level_5_time", 75.0)
 	var loaded := GameManager._read_records(current)
-	_check("per-room records load from config", int(loaded.get(1, {}).get("deaths", -1)) == 3 and int(loaded.get(2, {}).get("deaths", -1)) == 4 and is_equal_approx(float(loaded.get(2, {}).get("time", 0.0)), 30.0))
+	_check("per-room records load from config", int(loaded.get(1, {}).get("deaths", -1)) == 3 and int(loaded.get(2, {}).get("deaths", -1)) == 4 and int(loaded.get(5, {}).get("deaths", -1)) == 8 and is_equal_approx(float(loaded.get(2, {}).get("time", 0.0)), 30.0))
 
 	# Level 01 results offer NEXT ROOM; the final room keeps the closing line.
 	var complete: LevelComplete = COMPLETE_SCENE.instantiate()
@@ -365,7 +526,7 @@ func _test_progression() -> void:
 	await _frames(2)
 	complete.present({"deaths": 0, "time": 12.0, "coins": 3, "total_coins": 3, "new_best": true, "has_next": true})
 	await _frames(4)
-	_check("room 01 results offer NEXT ROOM", complete.next_button.visible and complete.sub_label.text == "ANOTHER ROOM IS WAITING. IT HEARD YOU.", complete.sub_label.text)
+	_check("non-final room results offer NEXT ROOM", complete.next_button.visible and complete.sub_label.text == "ANOTHER ROOM IS WAITING. IT HEARD YOU.", complete.sub_label.text)
 	complete.queue_free()
 	await _frames(2)
 	complete = COMPLETE_SCENE.instantiate()
@@ -373,7 +534,7 @@ func _test_progression() -> void:
 	await _frames(2)
 	complete.present({"deaths": 2, "time": 20.0, "coins": 3, "total_coins": 3, "new_best": false, "has_next": false})
 	await _frames(4)
-	_check("room 02 results hide NEXT ROOM", not complete.next_button.visible and complete.sub_label.text == "THE HOUSE LETS YOU GO. FOR NOW.", complete.sub_label.text)
+	_check("final room results hide NEXT ROOM", not complete.next_button.visible and complete.sub_label.text == "THE HOUSE LETS YOU GO. FOR NOW.", complete.sub_label.text)
 	complete.queue_free()
 	await _frames(2)
 	GameManager.records = saved
@@ -384,18 +545,20 @@ func _test_rooms_panel() -> void:
 	GameManager.records = {
 		1: {"deaths": 5, "time": 30.0},
 		2: {"deaths": 4, "time": 50.0},
+		3: {"deaths": 9, "time": 70.0},
+		5: {"deaths": 13, "time": 95.0},
 	}
 	var menu: Control = MENU_SCENE.instantiate()
 	add_child(menu)
 	await _frames(3)
 	_check("main menu has a rooms tile", menu.get_node_or_null("Menu/RoomsTile") != null)
-	_check("main menu record line summarises cleared rooms", (menu.get_node("RecordLabel") as Label).text == "ROOMS CLEARED  //  2 / 2", (menu.get_node("RecordLabel") as Label).text)
+	_check("main menu record line summarises cleared rooms", (menu.get_node("RecordLabel") as Label).text == "ROOMS CLEARED  //  4 / 5", (menu.get_node("RecordLabel") as Label).text)
 	var rooms_panel: RoomsPanel = menu.get_node("RoomsPanel")
 	(menu.get_node("Menu/RoomsTile") as Button).pressed.emit()
 	await _frames(4)
-	_check("rooms tile opens the rooms panel", rooms_panel.is_open() and rooms_panel.room_count() == 2, str(rooms_panel.room_count()))
-	_check("rooms panel lists both room titles", _tree_has_label(rooms_panel, "ROOM 01  //  House Rules") and _tree_has_label(rooms_panel, "ROOM 02  //  Second Thoughts"))
-	_check("rooms panel shows each room's best run", _tree_has_label(rooms_panel, "BEST  //  5 DEATHS") and _tree_has_label(rooms_panel, "BEST  //  4 DEATHS"))
+	_check("rooms tile opens the rooms panel", rooms_panel.is_open() and rooms_panel.room_count() == 5, str(rooms_panel.room_count()))
+	_check("rooms panel lists all five room titles", _tree_has_label(rooms_panel, "ROOM 01  //  House Rules") and _tree_has_label(rooms_panel, "ROOM 02  //  Second Thoughts") and _tree_has_label(rooms_panel, "ROOM 03  //  Bad Habits") and _tree_has_label(rooms_panel, "ROOM 04  //  The House Always Wins") and _tree_has_label(rooms_panel, "ROOM 05  //  No Way Out"))
+	_check("rooms panel shows each room's best run", _tree_has_label(rooms_panel, "BEST  //  5 DEATHS") and _tree_has_label(rooms_panel, "BEST  //  4 DEATHS") and _tree_has_label(rooms_panel, "BEST  //  9 DEATHS") and _tree_has_label(rooms_panel, "BEST  //  13 DEATHS"))
 	Locale.set_locale("zh")
 	await _frames(3)
 	_check("rooms panel follows the language switch", _tree_has_label(rooms_panel, "房间 02") and _tree_has_label(rooms_panel, "最佳") and _tree_has_label(menu, "已通过房间"))
@@ -409,6 +572,11 @@ func _test_rooms_panel() -> void:
 	await _frames(2)
 	_check("entering room 02 emits room 2", chosen == [2], str(chosen))
 	_check("rooms panel closes after leaving", not rooms_panel.is_open())
+	(menu.get_node("Menu/RoomsTile") as Button).pressed.emit()
+	await _frames(4)
+	rooms_panel._enter_buttons[4].pressed.emit()
+	await _frames(2)
+	_check("entering room 05 emits room 5", chosen == [2, 5], str(chosen))
 	menu.queue_free()
 	await _frames(2)
 	GameManager.records = saved
