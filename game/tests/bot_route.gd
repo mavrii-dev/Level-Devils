@@ -46,7 +46,7 @@ func _ready() -> void:
 		saw_dir.append(0)
 		saw_start_x.append(s.position.x)
 	p.died.connect(_on_bot_death)
-	Input.action_press("move_right")
+	_set_move_right(true)
 
 	var max_frames := 120 * 60
 	while frames < max_frames and level.state != Level.STATE_COMPLETE:
@@ -96,7 +96,7 @@ func _tick() -> void:
 			nearest_vx = vx
 
 	if not p.is_on_floor():
-		Input.action_press("move_right")
+		_set_move_right(true)
 		_update_saws()
 		return
 
@@ -158,9 +158,9 @@ func _tick() -> void:
 			or (outside_patrol and saw_idle_or_left)
 		)
 	if wait_for_pendulum or wait_for_blink or wait_for_saw:
-		Input.action_release("move_right")
+		_set_move_right(false)
 	else:
-		Input.action_press("move_right")
+		_set_move_right(true)
 
 	if wait_for_pendulum or wait_for_blink:
 		_update_saws()
@@ -209,6 +209,18 @@ func _update_saws() -> void:
 		prev_saw_x[i] = x
 
 
+
+func _set_move_right(want_right: bool) -> void:
+	var inverted := p != null and p.invert_controls
+	var right_action := "move_left" if inverted else "move_right"
+	var left_action := "move_right" if inverted else "move_left"
+	if want_right:
+		Input.action_press(right_action)
+	else:
+		Input.action_release(right_action)
+	Input.action_release(left_action)
+
+
 func _do_jump(reason: String) -> void:
 	Input.action_press("jump")
 	jump_hold = 26
@@ -231,7 +243,7 @@ func _after_respawn() -> void:
 			used[i] = true
 	jump_hold = 0
 	Input.action_release("jump")
-	Input.action_press("move_right")
+	_set_move_right(true)
 	committed_pendulum = null
 	for i in saws.size():
 		prev_saw_x[i] = saws[i].position.x
