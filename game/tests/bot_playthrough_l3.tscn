@@ -7,4 +7,4 @@
 script = ExtResource("1_bot")
 level_scene = ExtResource("2_level")
 route_name = "Room 03 - Bad Habits"
-jump_zones = Array[Vector2]([Vector2(340, 365), Vector2(570, 595), Vector2(735, 755), Vector2(900, 925), Vector2(1045, 1070), Vector2(1358, 1375), Vector2(1560, 1580), Vector2(2165, 2185), Vector2(2335, 2355), Vector2(2485, 2505), Vector2(3705, 3725), Vector2(3865, 3885), Vector2(4090, 4115), Vector2(4325, 4345), Vector2(4785, 4808), Vector2(5058, 5082)])
+jump_zones = Array[Vector2]([Vector2(340, 365), Vector2(570, 595), Vector2(735, 755), Vector2(900, 925), Vector2(1045, 1070), Vector2(1358, 1375), Vector2(1560, 1580), Vector2(2165, 2185), Vector2(2335, 2355), Vector2(2485, 2505), Vector2(3230, 3260), Vector2(3705, 3725), Vector2(3888, 3908), Vector2(4090, 4115), Vector2(4325, 4345), Vector2(4785, 4808), Vector2(5058, 5082), Vector2(5200, 5260)])
