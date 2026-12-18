@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=32 format=3]
 
 [ext_resource type="Script" path="res://scripts/level.gd" id="1_level"]
 [ext_resource type="Script" path="res://scripts/art/backdrop.gd" id="2_backdrop"]
@@ -22,6 +22,16 @@
 [ext_resource type="PackedScene" path="res://scenes/traps/conveyor_belt.tscn" id="20_belt"]
 [ext_resource type="PackedScene" path="res://scenes/traps/blink_platform.tscn" id="21_blink"]
 [ext_resource type="PackedScene" path="res://scenes/traps/spike_wall.tscn" id="22_wall"]
+
+[ext_resource type="PackedScene" path="res://scenes/traps/fake_exit_trap.tscn" id="37_fakeexit"]
+[ext_resource type="PackedScene" path="res://scenes/traps/action_checkpoint.tscn" id="38_actioncp"]
+[ext_resource type="PackedScene" path="res://scenes/traps/reactive_platform.tscn" id="31_reactive"]
+[ext_resource type="PackedScene" path="res://scenes/traps/moving_platform.tscn" id="34_moving"]
+[ext_resource type="PackedScene" path="res://scenes/traps/gravity_zone.tscn" id="35_gravity"]
+[ext_resource type="PackedScene" path="res://scenes/traps/teleport_trap.tscn" id="32_teleport"]
+[ext_resource type="PackedScene" path="res://scenes/traps/control_zone.tscn" id="36_control"]
+[ext_resource type="PackedScene" path="res://scenes/traps/invisible_wall.tscn" id="33_invisible"]
+[ext_resource type="PackedScene" path="res://scenes/traps/mirage_platform.tscn" id="30_mirage"]
 
 [node name="Level05" type="Node2D"]
 script = ExtResource("1_level")
@@ -205,6 +215,7 @@ crumble_delay = 0.55
 
 [node name="DropBlock1" parent="Traps" instance=ExtResource("8_dropblock")]
 position = Vector2(2980, 169)
+shake_time = 1.0
 
 [node name="TrapMid" parent="Traps" instance=ExtResource("4_spikes")]
 position = Vector2(3250, 288)
@@ -280,6 +291,70 @@ position = Vector2(7380, 288)
 
 [node name="ExitDoor" parent="Traps" instance=ExtResource("11_exit")]
 position = Vector2(7560, 288)
+
+[node name="FakeExit1" parent="Traps" instance=ExtResource("37_fakeexit")]
+position = Vector2(300, 288)
+
+[node name="TrapLand1" parent="Traps" instance=ExtResource("4_spikes")]
+position = Vector2(3550, 288)
+spike_count = 2
+trigger_zone = Rect2(-80, -90, 160, 90)
+arming_delay = 0.18
+trigger_mode = 1
+trigger_delay = 0.1
+
+[node name="ActionCP1" parent="Traps" instance=ExtResource("38_actioncp")]
+position = Vector2(3620, 288)
+
+[node name="Reactive1" parent="Traps" instance=ExtResource("31_reactive")]
+position = Vector2(4600, 288)
+size = Vector2(100, 24)
+mode = 0
+approach_distance = 80.0
+warn_time = 0.3
+restore_time = 2.0
+
+[node name="Reactive2" parent="Traps" instance=ExtResource("31_reactive")]
+position = Vector2(1950, 288)
+size = Vector2(80, 24)
+mode = 0
+approach_distance = 70.0
+warn_time = 0.26
+restore_time = 1.8
+
+[node name="MoveBridge1" parent="Traps" instance=ExtResource("34_moving")]
+position = Vector2(5200, 288)
+size = Vector2(72, 24)
+travel = Vector2(28, 0)
+speed = 30.0
+pause_time = 0.35
+
+[node name="GravityZone1" parent="Traps" instance=ExtResource("35_gravity")]
+position = Vector2(2860, 40)
+zone_size = Vector2(190, 260)
+
+[node name="Teleport1" parent="Traps" instance=ExtResource("32_teleport")]
+position = Vector2(1810, 216)
+zone_size = Vector2(56, 72)
+target_offset = Vector2(370, 8)
+
+[node name="Control1" parent="Traps" instance=ExtResource("36_control")]
+position = Vector2(2640, 40)
+zone_size = Vector2(160, 248)
+
+[node name="Invisible1" parent="Traps" instance=ExtResource("33_invisible")]
+position = Vector2(2715, 252)
+size = Vector2(16, 36)
+
+[node name="TrapReverse" parent="Traps" instance=ExtResource("4_spikes")]
+position = Vector2(2770, 288)
+spike_count = 2
+trigger_zone = Rect2(-90, -90, 150, 90)
+arming_delay = 0.18
+
+[node name="Mirage1" parent="Traps" instance=ExtResource("30_mirage")]
+position = Vector2(6800, 288)
+size = Vector2(32, 24)
 
 [node name="Coins" type="Node2D" parent="."]
 
