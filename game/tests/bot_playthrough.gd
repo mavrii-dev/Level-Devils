@@ -14,6 +14,8 @@ const JUMP_ZONES := [
 	Vector2(700, 745),   # gap onto crumble platform A
 	Vector2(858, 910),   # A -> B
 	Vector2(1012, 1062), # B -> solid ground
+	Vector2(1228, 1262), # hop the delayed landing spikes at 1290
+	Vector2(1410, 1470), # hop the invisible wall at 1480
 	Vector2(1565, 1592), # second hidden spikes
 	Vector2(2450, 2500), # upper slab -> far ledge bridge
 	Vector2(3158, 3190), # final spikes

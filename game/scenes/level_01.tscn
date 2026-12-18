@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scripts/level.gd" id="1_level"]
 [ext_resource type="Script" path="res://scripts/art/backdrop.gd" id="2_backdrop"]
@@ -17,6 +17,12 @@
 [ext_resource type="PackedScene" path="res://scenes/UI/hud.tscn" id="15_hud"]
 [ext_resource type="PackedScene" path="res://scenes/UI/pause_menu.tscn" id="16_pause"]
 [ext_resource type="PackedScene" path="res://scenes/UI/level_complete.tscn" id="17_complete"]
+
+[ext_resource type="PackedScene" path="res://scenes/traps/mirage_platform.tscn" id="30_mirage"]
+[ext_resource type="PackedScene" path="res://scenes/traps/invisible_wall.tscn" id="33_invisible"]
+[ext_resource type="PackedScene" path="res://scenes/traps/reactive_platform.tscn" id="31_reactive"]
+[ext_resource type="PackedScene" path="res://scenes/traps/teleport_trap.tscn" id="32_teleport"]
+[ext_resource type="PackedScene" path="res://scenes/traps/moving_platform.tscn" id="34_moving"]
 
 [node name="Level01" type="Node2D"]
 script = ExtResource("1_level")
@@ -135,6 +141,42 @@ position = Vector2(1440, 288)
 
 [node name="ExitDoor" parent="Traps" instance=ExtResource("11_exit")]
 position = Vector2(3440, 288)
+
+[node name="Mirage1" parent="Traps" instance=ExtResource("30_mirage")]
+position = Vector2(460, 224)
+size = Vector2(64, 24)
+
+[node name="TrapLand1" parent="Traps" instance=ExtResource("4_spikes")]
+position = Vector2(1290, 288)
+spike_count = 2
+trigger_zone = Rect2(-150, -90, 300, 90)
+arming_delay = 0.18
+trigger_mode = 1
+trigger_delay = 0.1
+
+[node name="Invisible1" parent="Traps" instance=ExtResource("33_invisible")]
+position = Vector2(1480, 252)
+size = Vector2(16, 36)
+
+[node name="Reactive1" parent="Traps" instance=ExtResource("31_reactive")]
+position = Vector2(2270, 288)
+size = Vector2(120, 24)
+mode = 0
+approach_distance = 82.0
+warn_time = 0.28
+restore_time = 1.8
+
+[node name="Teleport1" parent="Traps" instance=ExtResource("32_teleport")]
+position = Vector2(2100, 216)
+zone_size = Vector2(56, 72)
+target_offset = Vector2(340, 8)
+
+[node name="MovePit1" parent="Traps" instance=ExtResource("34_moving")]
+position = Vector2(800, 352)
+size = Vector2(120, 24)
+travel = Vector2(180, 0)
+speed = 85.0
+start_delay = 0.6
 
 [node name="Coins" type="Node2D" parent="."]
 
