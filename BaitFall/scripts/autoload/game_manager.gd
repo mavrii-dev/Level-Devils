@@ -251,12 +251,18 @@ func fade_in(duration := 0.3) -> void:
 
 
 ## Fade to black, switch scenes, fade back in. Safe to call from UI callbacks.
-func change_scene(path: String, duration := 0.16) -> void:
+func change_scene(path: String, duration := 0.16, cleared_room := 0) -> void:
 	if _transitioning:
 		return
 	_transitioning = true
 	get_tree().paused = false
 	await fade_out(duration)
+	if has_next_level(cleared_room):
+		var map := preload("res://scripts/UI/room_map.gd").new()
+		_fade_layer.add_child(map)
+		map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		await map.advance(cleared_room)
+		map.queue_free()
 	var err := get_tree().change_scene_to_file(path)
 	if err != OK:
 		push_error("GameManager: failed to change scene to %s (error %d)" % [path, err])

@@ -257,7 +257,7 @@ func _on_door_reached() -> void:
 	var new_best := GameManager.submit_result(level_number, deaths, elapsed)
 	if GameManager.has_next_level(level_number):
 		if get_tree().current_scene == self:
-			GameManager.change_scene(GameManager.level_scene(level_number+1),0.09)
+			GameManager.change_scene(GameManager.level_scene(level_number+1),0.09,level_number)
 		return
 	AudioManager.stop_music(1.2)
 	level_complete.present({

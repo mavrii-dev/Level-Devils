@@ -4,7 +4,7 @@ Unzip into a new directory. On Kali, open a terminal inside BaitFall and run `ba
 
 A/D or Left/Right to move. Space, W or Up to jump. Hold for distance. R retries without a death. Escape pauses. On-screen touch controls appear automatically on touchscreens and mobile builds; pass `-- --touch` to the launcher to show them on desktop. The left/right pads sit together so one thumb can slide between them, and the jump pad sits under the right thumb. On Android the hardware Back button closes the pause menu while paused, opens pause while playing, closes an open menu panel, and leaves the app from the main menu.
 
-The 19 rooms unlock in sequence. Progress lives in user://eclipse.cfg so the old campaign save is preserved. Options lets you reset this campaign after confirmation. Retries keep the room timer running. Play Again starts a new timed run.
+The 19 rooms unlock in sequence. Tap the glowing cave to play, or pick a checked cave to replay it. After each win the runner follows the trail to the next room. Progress lives in user://eclipse.cfg so the old campaign save is preserved. Options lets you reset this campaign after confirmation. Retries keep the room timer running. Play Again starts a new timed run.
 
 ## Editing
 
@@ -20,6 +20,7 @@ After importing, run these from the project folder.
     godot --headless --fixed-fps 60 tests/campaign.tscn -- --fresh
     godot --headless --fixed-fps 60 tests/controller.tscn
     godot --headless --fixed-fps 60 tests/progression.tscn
+    godot --headless --fixed-fps 60 tests/room_map.tscn
     godot --headless --fixed-fps 60 tests/missteps.tscn
     godot --headless --fixed-fps 60 tests/display.tscn -- --touch
     godot --headless --fixed-fps 60 tests/mobile.tscn -- --touch

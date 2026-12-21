@@ -1,10 +1,8 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/UI/main_menu.gd" id="1_menu"]
-[ext_resource type="Script" path="res://scripts/art/backdrop.gd" id="2_backdrop"]
-[ext_resource type="Script" path="res://scripts/UI/flame_banner.gd" id="3_banner"]
+[ext_resource type="Script" path="res://scripts/UI/room_map.gd" id="2_map"]
 [ext_resource type="Script" path="res://scripts/UI/menu_tile.gd" id="4_tile"]
-[ext_resource type="Texture2D" path="res://assets/sprites/original/logo.png" id="5_logo"]
 [ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Bold.ttf" id="6_bold"]
 [ext_resource type="PackedScene" path="res://scenes/UI/settings_panel.tscn" id="7_settings"]
 [ext_resource type="PackedScene" path="res://scenes/UI/credits_panel.tscn" id="8_credits"]
@@ -19,117 +17,94 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
 
-[node name="Backdrop" type="Control" parent="."]
+[node name="RoomMap" type="Control" parent="."]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("2_backdrop")
-room_color = Color(1, 0.674510, 0.196078, 1)
+script = ExtResource("2_map")
 
-[node name="Banner" type="Control" parent="."]
+[node name="Menu" type="Control" parent="."]
 layout_mode = 0
 offset_right = 640.0
-offset_bottom = 130.0
+offset_bottom = 360.0
 mouse_filter = 2
-script = ExtResource("3_banner")
-
-[node name="Logo" type="TextureRect" parent="."]
-visible = false
-layout_mode = 0
-offset_left = 65.0
-offset_top = 10.0
-offset_right = 575.0
-offset_bottom = 90.0
-mouse_filter = 2
-texture = ExtResource("5_logo")
-
-[node name="Tagline" type="Label" parent="."]
-layout_mode = 0
-offset_left = 0.0
-offset_top = 128.0
-offset_right = 640.0
-offset_bottom = 142.0
-theme_override_colors/font_color = Color(0.34, 0.08, 0.02, 1)
-theme_override_fonts/font = ExtResource("6_bold")
-theme_override_font_sizes/font_size = 8
-text = "THE FLOOR IS LYING TO YOU."
-horizontal_alignment = 1
-
-[node name="Menu" type="HBoxContainer" parent="."]
-layout_mode = 0
-offset_left = 56.0
-offset_top = 194.0
-offset_right = 584.0
-offset_bottom = 270.0
-theme_override_constants/separation = 12
 
 [node name="PlayTile" type="Button" parent="Menu"]
-custom_minimum_size = Vector2(88, 76)
-layout_mode = 2
-size_flags_horizontal = 3
+layout_mode = 0
+offset_left = 60.0
+offset_top = 318.0
+offset_right = 168.0
+offset_bottom = 350.0
+tooltip_text = "PLAY"
 script = ExtResource("4_tile")
 kind = "play"
 tile_label = "PLAY"
 
 [node name="RoomsTile" type="Button" parent="Menu"]
-custom_minimum_size = Vector2(88, 76)
-layout_mode = 2
-size_flags_horizontal = 3
+layout_mode = 0
+offset_left = 60.0
+offset_top = 16.0
+offset_right = 154.0
+offset_bottom = 48.0
+tooltip_text = "ROOMS"
 script = ExtResource("4_tile")
 kind = "rooms"
 tile_label = "ROOMS"
 
 [node name="SettingsTile" type="Button" parent="Menu"]
-custom_minimum_size = Vector2(88, 76)
-layout_mode = 2
-size_flags_horizontal = 3
+layout_mode = 0
+offset_left = 542.0
+offset_top = 16.0
+offset_right = 578.0
+offset_bottom = 48.0
+tooltip_text = "OPTIONS"
 script = ExtResource("4_tile")
 kind = "settings"
 tile_label = "OPTIONS"
 
 [node name="CreditsTile" type="Button" parent="Menu"]
-custom_minimum_size = Vector2(88, 76)
-layout_mode = 2
-size_flags_horizontal = 3
+layout_mode = 0
+offset_left = 587.0
+offset_top = 16.0
+offset_right = 623.0
+offset_bottom = 48.0
+tooltip_text = "CREDITS"
 script = ExtResource("4_tile")
 kind = "credits"
 tile_label = "CREDITS"
 
 [node name="QuitTile" type="Button" parent="Menu"]
-custom_minimum_size = Vector2(88, 76)
-layout_mode = 2
-size_flags_horizontal = 3
+layout_mode = 0
+offset_left = 544.0
+offset_top = 318.0
+offset_right = 624.0
+offset_bottom = 350.0
+tooltip_text = "QUIT"
 script = ExtResource("4_tile")
 kind = "quit"
 tile_label = "QUIT"
 
 [node name="RecordLabel" type="Label" parent="."]
-layout_mode = 0
-offset_left = 0.0
-offset_top = 292.0
-offset_right = 640.0
-offset_bottom = 304.0
-theme_override_colors/font_color = Color(0.647059, 0.164706, 0.0, 1)
+offset_left = 180.0
+offset_top = 316.0
+offset_right = 460.0
+offset_bottom = 329.0
+horizontal_alignment = 1
 theme_override_fonts/font = ExtResource("6_bold")
 theme_override_font_sizes/font_size = 8
-text = "NO RECORD YET  //  THE FLOOR IS WAITING"
-horizontal_alignment = 1
 
-[node name="Footer" type="Label" parent="."]
-layout_mode = 0
-offset_left = 0.0
-offset_top = 342.0
-offset_right = 640.0
+[node name="RoomTitle" type="Label" parent="."]
+offset_left = 180.0
+offset_top = 330.0
+offset_right = 460.0
 offset_bottom = 354.0
-theme_override_colors/font_color = Color(1, 0.97, 0.85, 1)
-theme_override_fonts/font = ExtResource("6_bold")
-theme_override_font_sizes/font_size = 8
-text = "M A V R I I    /    19 ROOMS"
 horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
+theme_override_fonts/font = ExtResource("6_bold")
+theme_override_font_sizes/font_size = 16
 
 [node name="SettingsPanel" parent="." instance=ExtResource("7_settings")]
 

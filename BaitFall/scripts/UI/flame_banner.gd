@@ -27,7 +27,7 @@ func _draw() -> void:
 					if glyph[j][k]=="0": continue
 					var pt := Vector2(x+k*8,y+j*8)
 					if layer==0:
-						draw_rect(Rect2(pt-Vector2(4,4),Vector2(16,21)),Color("501305"))
+						draw_rect(Rect2(pt-Vector2(4,4),Vector2(16,21)),Color("400b03"))
 					else:
-						draw_rect(Rect2(pt,Vector2(8,8)),Color("fff1c5") if i<4 else Color("f5622a"))
+						draw_rect(Rect2(pt,Vector2(8,8)),Color("e6562b") if i<4 else Color("ff7935"))
 			x+=(glyph[0].length()+1)*8

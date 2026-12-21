@@ -17,8 +17,6 @@ var _quitting := false
 func _ready() -> void:
 	theme = UiStyle.theme()
 	quit_button.visible = OS.has_feature("pc")
-	if GameManager.rooms_cleared() > 0:
-		play_button.set("tile_label", "CONTINUE")
 	UiStyle.wire_buttons([play_button, rooms_button, settings_button, credits_button, quit_button])
 	play_button.pressed.connect(_on_play_pressed)
 	rooms_button.pressed.connect(_on_rooms_pressed)
@@ -29,6 +27,7 @@ func _ready() -> void:
 	Locale.changed.connect(_refresh_record)
 	credits_panel.closed.connect(_on_panel_closed)
 	rooms_panel.closed.connect(_on_rooms_closed)
+	$RoomMap.chosen.connect(_on_room_chosen)
 	rooms_panel.room_chosen.connect(_on_room_chosen)
 	_refresh_record()
 	AudioManager.play_music("menu_theme")
@@ -37,13 +36,15 @@ func _ready() -> void:
 
 func _refresh_record() -> void:
 	play_button.set("tile_label", "CONTINUE" if GameManager.rooms_cleared()>0 else "PLAY")
+	play_button.tooltip_text = Locale.t(play_button.get("tile_label"))
 	play_button.queue_redraw()
-	if GameManager.rooms_cleared() > 0:
-		record_label.text = Locale.fmt("ROOMS CLEARED  //  %d / %d", [GameManager.rooms_cleared(), GameManager.level_count()])
-		record_label.add_theme_color_override("font_color", TilePainter.CREAM)
-	else:
-		record_label.text = Locale.fmt("%d ROOMS  //  ONE WAY OUT", [GameManager.level_count()])
-		record_label.add_theme_color_override("font_color", TilePainter.CREAM)
+	var n := GameManager.continue_room()
+	$RoomMap.current = n
+	record_label.text = Locale.fmt("ROOM %02d  //  %s", [n, "%02d" % GameManager.level_count()])
+	record_label.add_theme_color_override("font_color", TilePainter.GOLD)
+	var title := Locale.t(GameManager.level_title(n))
+	$RoomTitle.text = title
+	$RoomTitle.add_theme_font_size_override("font_size", 12 if UiStyle.bold().get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x > 278 else 16)
 
 
 func _any_panel_open() -> bool:
@@ -65,7 +66,7 @@ func _on_rooms_pressed() -> void:
 
 
 func _on_room_chosen(level_number: int) -> void:
-	if GameManager.is_transitioning():
+	if GameManager.is_transitioning() or (_any_panel_open() and not rooms_panel.is_open()):
 		return
 	GameManager.change_scene(GameManager.level_scene(level_number))
 
