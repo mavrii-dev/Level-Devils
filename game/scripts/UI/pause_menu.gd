@@ -9,6 +9,7 @@ signal menu_requested
 @onready var resume_button: Button = $Root/Menu/Layout/ResumeButton
 @onready var restart_button: Button = $Root/Menu/Layout/RestartButton
 @onready var menu_button: Button = $Root/Menu/Layout/MenuButton
+@onready var hint_label: Label = $Root/Menu/Layout/Hint
 
 
 func _ready() -> void:
@@ -26,6 +27,7 @@ func open() -> void:
 		return
 	visible = true
 	get_tree().paused = true
+	hint_label.text = Locale.t("TAP  RESUME" if HUD.touch_enabled() else "ESC  RESUME")
 	root.modulate.a = 0.0
 	var tw := create_tween()
 	tw.tween_property(root, "modulate:a", 1.0, 0.12)

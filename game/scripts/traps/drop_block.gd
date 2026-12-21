@@ -43,7 +43,7 @@ func _ready() -> void:
 	var box := RectangleShape2D.new()
 	box.size = Vector2(64.0, 76.0)
 	hazard_shape.shape = box
-	hazard_shape.position = Vector2(0.0, 5.0)
+	hazard_shape.position = Vector2(0.0, 0.0)
 	trigger.collision_layer = 8
 	trigger.collision_mask = 2
 	trigger.monitoring = true

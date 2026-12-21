@@ -1,44 +1,33 @@
-class_name FlameBanner
 extends Control
-## The red title band from Level Devil's menu: a solid deep-red block whose
-## lower edge burns into the amber room. Deterministic jagged teeth with a slow
-## flicker so the menu breathes without any scenery.
+## Chunky hand-set lettering with a dropped final L.
+const LETTERS := {
+	"B":["11110","11001","11001","11110","11001","11001","11110"],
+	"A":["01110","11011","11011","11111","11011","11011","11011"],
+	"I":["1111","0110","0110","0110","0110","0110","1111"],
+	"T":["111111","111111","001100","001100","001100","001100","001100"],
+	"F":["11111","11000","11000","11110","11000","11000","11000"],
+	"L":["11000","11000","11000","11000","11000","11111","11111"]
+}
+var t := 0.0
 
-@export var banner_color := TilePainter.RED
-@export var edge_color := TilePainter.RED_HOT
-@export var band_height := 110.0
-@export var tooth := 14.0
-
-var _t := 0.0
-
-
-func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_process(true)
-
-
-func _process(delta: float) -> void:
-	_t += delta
+func _process(delta:float) -> void:
+	t+=delta
 	queue_redraw()
 
-
 func _draw() -> void:
-	var w := size.x
-	draw_rect(Rect2(0.0, 0.0, w, band_height), banner_color, true)
-	# a hair of lighter red along the top edge keeps the band from going flat
-	draw_rect(Rect2(0.0, 0.0, w, 3.0), edge_color, true)
-
-	var x := -tooth
-	var i := 0
-	while x < w + tooth:
-		var n: float = sin(float(i) * 12.9898 + 4.1414) * 43758.5453
-		var r: float = n - floor(n)
-		var h: float = tooth * (0.45 + r * 0.9) + sin(_t * 2.0 + float(i) * 0.7) * 1.5
-		var pts := PackedVector2Array([
-			Vector2(x, band_height - 1.0),
-			Vector2(x + tooth * 0.5, band_height + h),
-			Vector2(x + tooth, band_height - 1.0),
-		])
-		draw_colored_polygon(pts, banner_color)
-		x += tooth
-		i += 1
+	for layer in [0,1]:
+		var x := 124
+		for i in 8:
+			var letter:String = "BAITFALL"[i]
+			var glyph:Array = LETTERS[letter]
+			if i==4: x+=16
+			var y := 46 + (6+roundi(sin(t*2.7)*4) if i==7 else 0)
+			for j in 7:
+				for k in glyph[j].length():
+					if glyph[j][k]=="0": continue
+					var pt := Vector2(x+k*8,y+j*8)
+					if layer==0:
+						draw_rect(Rect2(pt-Vector2(4,4),Vector2(16,21)),Color("501305"))
+					else:
+						draw_rect(Rect2(pt,Vector2(8,8)),Color("fff1c5") if i<4 else Color("f5622a"))
+			x+=(glyph[0].length()+1)*8

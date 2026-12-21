@@ -4,19 +4,33 @@ extends Node
 
 signal settings_changed
 
-const SETTINGS_PATH := "user://baitfall_settings.cfg"
+var save_path := "user://eclipse.cfg"
 const SCENE_INTRO := "res://scenes/intro.tscn"
 const SCENE_MENU := "res://scenes/main_menu.tscn"
 ## Rooms in play order. `title` is the English source string; Locale translates it.
 const LEVELS := [
-	{"scene": "res://scenes/level_01.tscn", "title": "House Rules"},
-	{"scene": "res://scenes/level_02.tscn", "title": "Second Thoughts"},
-	{"scene": "res://scenes/level_03.tscn", "title": "Bad Habits"},
-	{"scene": "res://scenes/level_04.tscn", "title": "The House Always Wins"},
-	{"scene": "res://scenes/level_05.tscn", "title": "No Way Out"},
+	{"scene": "res://campaign/01.tscn", "title": "A Normal Day"},
+	{"scene": "res://campaign/02.tscn", "title": "Nice Landing"},
+	{"scene": "res://campaign/03.tscn", "title": "Heads Up"},
+	{"scene": "res://campaign/04.tscn", "title": "Run."},
+	{"scene": "res://campaign/05.tscn", "title": "Second Thoughts"},
+	{"scene": "res://campaign/06.tscn", "title": "Almost There"},
+	{"scene": "res://campaign/07.tscn", "title": "Don't Jump"},
+	{"scene": "res://campaign/08.tscn", "title": "The Floor Is Listening"},
+	{"scene": "res://campaign/09.tscn", "title": "Wrong Way"},
+	{"scene": "res://campaign/10.tscn", "title": "Patience"},
+	{"scene": "res://campaign/11.tscn", "title": "Muscle Memory"},
+	{"scene": "res://campaign/12.tscn", "title": "Domino Effect"},
+	{"scene": "res://campaign/13.tscn", "title": "No Safe Place"},
+	{"scene": "res://campaign/14.tscn", "title": "One Last Thing"},
+	{"scene": "res://campaign/15.tscn", "title": "Bait Fall"},
+	{"scene": "res://campaign/16.tscn", "title": "Off Beat"},
+	{"scene": "res://campaign/17.tscn", "title": "Echo"},
+	{"scene": "res://campaign/18.tscn", "title": "Counterweight"},
+	{"scene": "res://campaign/19.tscn", "title": "Last Call"},
 ]
-
-const FADE_COLOR := Color("2a0800")
+var lifetime_deaths := 0
+const FADE_COLOR := Color("6b1606")
 
 var music_volume := 0.8
 var sfx_volume := 0.9
@@ -25,7 +39,7 @@ var fullscreen := false
 ## UI language code ("en", "zh"); the Locale autoload owns the table itself.
 var locale := "en"
 
-## Best run per room, keyed by room number: fewer deaths wins, then faster time.
+## Independent fastest time and lowest death count for each cleared room.
 var records := {}
 
 var _fade_layer: CanvasLayer
@@ -38,6 +52,9 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_overlay()
 	load_settings()
+	if OS.has_feature("mobile") and DisplayServer.get_name() != "headless":
+		# Keep the screen awake while the player is stuck on a trap.
+		DisplayServer.screen_set_keep_on(true)
 
 
 func _build_overlay() -> void:
@@ -58,13 +75,15 @@ func _build_overlay() -> void:
 # ---------------------------------------------------------------- settings ----
 func load_settings() -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(SETTINGS_PATH) == OK:
+	if cfg.load(save_path) == OK or cfg.load("user://baitfall_settings.cfg") == OK:
 		music_volume = clampf(float(cfg.get_value("settings", "music_volume", music_volume)), 0.0, 1.0)
 		sfx_volume = clampf(float(cfg.get_value("settings", "sfx_volume", sfx_volume)), 0.0, 1.0)
 		screen_shake = bool(cfg.get_value("settings", "screen_shake", screen_shake))
 		fullscreen = bool(cfg.get_value("settings", "fullscreen", fullscreen))
 		locale = String(cfg.get_value("settings", "locale", locale))
-		records = _read_records(cfg)
+		if cfg.has_section("campaign"):
+			lifetime_deaths = int(cfg.get_value("campaign", "deaths", 0))
+			records = _read_records(cfg)
 	_apply_settings()
 
 
@@ -101,12 +120,14 @@ func save_settings() -> void:
 		var rec: Dictionary = records[level_number]
 		cfg.set_value("records", prefix + "deaths", int(rec["deaths"]))
 		cfg.set_value("records", prefix + "time", float(rec["time"]))
-	cfg.save(SETTINGS_PATH)
+	cfg.set_value("campaign", "deaths", lifetime_deaths)
+	if cfg.save(save_path) != OK:
+		push_warning("Could not save campaign")
 
 
 func _apply_settings() -> void:
 	AudioManager.set_volumes(music_volume, sfx_volume)
-	if DisplayServer.get_name() == "headless":
+	if DisplayServer.get_name() == "headless" or not OS.has_feature("pc"):
 		return
 	var want := DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
 	if DisplayServer.window_get_mode() != want:
@@ -184,17 +205,25 @@ func rooms_cleared() -> int:
 
 ## Record a finished run for a room. Returns true when it beats the stored best.
 func submit_result(level_number: int, deaths: int, seconds: float) -> bool:
-	var is_best := not records.has(level_number)
-	if not is_best:
-		var prev: Dictionary = records[level_number]
-		is_best = deaths < int(prev["deaths"]) or (deaths == int(prev["deaths"]) and seconds < float(prev["time"]))
-	if is_best:
-		records[level_number] = {"deaths": deaths, "time": seconds}
+	var first := not records.has(level_number)
+	var fastest := first or seconds < best_time_for(level_number)
+	if fastest or deaths < best_deaths_for(level_number):
+		records[level_number] = {
+			"deaths": deaths if first else mini(deaths, best_deaths_for(level_number)),
+			"time": seconds if fastest else best_time_for(level_number),
+		}
 		save_settings()
-	return is_best
+		return true
+	return false
 
 
-# -------------------------------------------------------------- transitions ----
+func continue_room() -> int:
+	for n in range(1, level_count()+1):
+		if not has_record(n):
+			return n
+	return level_count()
+
+
 func is_transitioning() -> bool:
 	return _transitioning
 
@@ -222,7 +251,7 @@ func fade_in(duration := 0.3) -> void:
 
 
 ## Fade to black, switch scenes, fade back in. Safe to call from UI callbacks.
-func change_scene(path: String, duration := 0.28) -> void:
+func change_scene(path: String, duration := 0.16) -> void:
 	if _transitioning:
 		return
 	_transitioning = true

@@ -8,7 +8,7 @@ signal closed
 signal room_chosen(level_number: int)
 
 @onready var box: PanelContainer = $Box
-@onready var list: VBoxContainer = $Box/Margin/Layout/List
+@onready var list: VBoxContainer = $Box/Margin/Layout/Scroll/List
 @onready var back_button: Button = $Box/Margin/Layout/BackButton
 
 var _open := false
@@ -45,7 +45,8 @@ func open() -> void:
 	tw.tween_property(box, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	await get_tree().process_frame
 	if _open and not _enter_buttons.is_empty():
-		_enter_buttons[0].grab_focus()
+		_enter_buttons[GameManager.continue_room()-1].grab_focus()
+		$Box/Margin/Layout/Scroll.ensure_control_visible(_enter_buttons[GameManager.continue_room()-1])
 
 
 func close() -> void:
@@ -99,6 +100,9 @@ func _rebuild() -> void:
 		var enter := Button.new()
 		enter.name = "Enter"
 		enter.text = Locale.t("ENTER")
+		enter.disabled = level_number > GameManager.continue_room() and not GameManager.has_record(level_number)
+		if enter.disabled:
+			enter.text = Locale.t("LOCKED")
 		enter.custom_minimum_size = Vector2(70, 24)
 		enter.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		UiStyle.wire_buttons([enter])

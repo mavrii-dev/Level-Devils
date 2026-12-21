@@ -16,6 +16,9 @@ var _quitting := false
 
 func _ready() -> void:
 	theme = UiStyle.theme()
+	quit_button.visible = OS.has_feature("pc")
+	if GameManager.rooms_cleared() > 0:
+		play_button.set("tile_label", "CONTINUE")
 	UiStyle.wire_buttons([play_button, rooms_button, settings_button, credits_button, quit_button])
 	play_button.pressed.connect(_on_play_pressed)
 	rooms_button.pressed.connect(_on_rooms_pressed)
@@ -33,12 +36,14 @@ func _ready() -> void:
 
 
 func _refresh_record() -> void:
+	play_button.set("tile_label", "CONTINUE" if GameManager.rooms_cleared()>0 else "PLAY")
+	play_button.queue_redraw()
 	if GameManager.rooms_cleared() > 0:
 		record_label.text = Locale.fmt("ROOMS CLEARED  //  %d / %d", [GameManager.rooms_cleared(), GameManager.level_count()])
-		record_label.add_theme_color_override("font_color", TilePainter.RED_HOT)
+		record_label.add_theme_color_override("font_color", TilePainter.CREAM)
 	else:
-		record_label.text = Locale.t("NO RECORD YET  //  THE FLOOR IS WAITING")
-		record_label.add_theme_color_override("font_color", Color(TilePainter.RED, 0.75))
+		record_label.text = Locale.fmt("%d ROOMS  //  ONE WAY OUT", [GameManager.level_count()])
+		record_label.add_theme_color_override("font_color", TilePainter.CREAM)
 
 
 func _any_panel_open() -> bool:
@@ -49,7 +54,7 @@ func _on_play_pressed() -> void:
 	if _any_panel_open() or GameManager.is_transitioning():
 		return
 	AudioManager.play_sfx("ui_select", 0.0)
-	GameManager.change_scene(GameManager.level_scene(1))
+	GameManager.change_scene(GameManager.level_scene(GameManager.continue_room()))
 
 
 func _on_rooms_pressed() -> void:
@@ -98,3 +103,34 @@ func _on_rooms_closed() -> void:
 	_refresh_record()
 	if not GameManager.is_transitioning():
 		rooms_button.grab_focus()
+
+
+## Android hardware Back button: first closes an open panel, then leaves the app.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		handle_back_request()
+
+
+func handle_back_request() -> bool:
+	if _quitting or GameManager.is_transitioning():
+		return false
+	if settings_panel.is_open():
+		settings_panel.close()
+		return true
+	if credits_panel.is_open():
+		credits_panel.close()
+		return true
+	if rooms_panel.is_open():
+		rooms_panel.close()
+		return true
+	_quit_from_back()
+	return true
+
+
+func _quit_from_back() -> void:
+	if _quitting:
+		return
+	_quitting = true
+	AudioManager.play_sfx("ui_back", 0.0)
+	await GameManager.fade_out(0.2)
+	get_tree().quit()

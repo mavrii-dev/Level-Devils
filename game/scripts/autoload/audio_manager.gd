@@ -102,6 +102,8 @@ func has_sfx(sfx_name: String) -> bool:
 
 ## Play a sound effect. pitch_jitter adds subtle variation (fraction of pitch).
 func play_sfx(sfx_name: String, pitch_jitter := 0.05, volume_db := 0.0) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
 	if not _sfx_cache.has(sfx_name):
 		return
 	var player: AudioStreamPlayer = null
@@ -122,6 +124,9 @@ func play_sfx(sfx_name: String, pitch_jitter := 0.05, volume_db := 0.0) -> void:
 
 ## Crossfade to a looping music track ("menu_theme", "level_theme").
 func play_music(track: String, fade_time := 0.8) -> void:
+	if DisplayServer.get_name() == "headless":
+		_current_music = track
+		return
 	if track == _current_music:
 		return
 	if not _music_cache.has(track):

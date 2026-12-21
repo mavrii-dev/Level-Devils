@@ -5,23 +5,24 @@ extends RefCounted
 ## Level Devil reads as coloured paper cut-outs, so every surface here is flat.
 
 # --- room ------------------------------------------------------------------
-const ROOM := Color("cb8406")        # gameplay field
+const WALL := Color("cb5026")
+const ROOM := Color("ffcf38")        # gameplay field
 const ROOM_MENU := Color("ffac32")   # menus sit in a brighter room
 const ROOM_DARK := Color("a86a05")   # structural slabs / recessed geometry
 const ROOM_DEEP := Color("8a5603")
 
 # --- platforms -------------------------------------------------------------
-const BLOCK := Color("f8c74e")       # solid platform fill
-const BLOCK_HI := Color("ffdc86")    # 2 px lit top edge
-const BLOCK_SHADE := Color("d8a544") # bottom lip
+const BLOCK := Color("ffda66")       # solid platform fill
+const BLOCK_HI := Color("fff0ba")    # 2 px lit top edge
+const BLOCK_SHADE := Color("d57525") # bottom lip
 
 # --- ink / accents ---------------------------------------------------------
-const RED := Color("6d1200")         # UI + hazard red
-const RED_HOT := Color("a52a00")
-const RED_DEEP := Color("3d0800")
+const RED := Color("571505")         # UI + hazard red
+const RED_HOT := Color("ad300d")
+const RED_DEEP := Color("391308")
 const INK := Color("1a0d00")
-const CREAM := Color("ffeab6")
-const PAPER := Color("ffeab6")
+const CREAM := Color("ffedbd")
+const PAPER := Color("ffedbd")
 const GOLD := Color("ffe08a")
 
 # Names kept from the previous palette pass so existing scripts keep working.
@@ -35,8 +36,8 @@ const SLATE_SEAM := ROOM_DEEP
 const SLATE_EDGE := Color("c07c08")
 const SLATE_DARK := ROOM_DEEP
 const ORANGE := Color("b0500f")
-const ORANGE_HOT := Color("e8752c")
-const ORANGE_PALE := Color("ffd27a")
+const ORANGE_HOT := Color("9c290a")
+const ORANGE_PALE := Color("fff0b8")
 const TEAL := BLOCK
 const TEAL_DARK := BLOCK_SHADE
 const TEAL_BRIGHT := CREAM

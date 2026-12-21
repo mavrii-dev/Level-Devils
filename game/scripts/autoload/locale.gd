@@ -36,7 +36,28 @@ const ZH := {
 	"QUIT": "退出",
 	"NO RECORD YET  //  THE FLOOR IS WAITING": "暂无记录  //  地板正等着你",
 	"BEST RUN  //  %d DEATHS  //  %s": "最佳记录  //  死亡 %d 次  //  %s",
-	"V1.2  //  FIVE ROOMS. NO MERCY.": "V1.2  //  五个房间。毫不留情。",
+	"V2.0  //  19 ROOMS. NO MERCY.": "V2.0  //  19个房间。毫不留情。",
+	"LOCKED": "未开",
+	"CONTINUE": "继续",
+	"A Normal Day": "平地而已",
+	"Trust Issues": "信任危机",
+	"Look Up": "小心垮下",
+	"Keep Moving": "别停下",
+	"Almost There": "就差一点",
+	"Don't Jump": "别跳",
+	"The Floor Is Listening": "地板在听着",
+	"Wrong Direction": "方向错了",
+	"Impatience": "等一等",
+	"Muscle Memory": "肌肉记忆",
+	"Domino Effect": "一动全动",
+	"No Safe Place": "地面不可信",
+	"One Last Thing": "还有一个",
+	"Bait Fall": "地板的谎言",
+	"Off Beat": "跳错了",
+	"Echo": "还有一个你",
+	"Counterweight": "地板机关",
+	"Last Call": "再跳一次",
+	"%d ROOMS  //  ONE WAY OUT": "%d个房间  //  一个出口",
 	"ROOMS": "房间",
 	"EVERY DOOR REMEMBERS YOU.": "每一扇门都记得你。",
 	"ENTER": "进入",
@@ -64,8 +85,8 @@ const ZH := {
 	"FONT": "字体",
 	"AUDIO": "音频",
 	"THANKS": "致谢",
-	"BAITFALL - an original five-room trap platformer. Design, code, art direction and sound by the BAITFALL project. Built with Godot Engine 4.7.2 (MIT licence).":
-		"《BAITFALL》是一款原创的五房间陷阱平台游戏。设计、程序、美术方向与音效均由 BAITFALL 项目完成。使用 Godot Engine 4.7.2（MIT 许可）构建。",
+	"BAITFALL - an original 19-room trap platformer. Design, code, art direction and sound by the BAITFALL project. Built with Godot Engine 4.7.2 (MIT licence).":
+		"《BAITFALL》是一款原创的19房间陷阱平台游戏。设计、程序、美术方向与音效均由 BAITFALL 项目完成。使用 Godot Engine 4.7.2（MIT 许可）构建。",
 	"\"Levil Devil Assets\" by Eyoel Issayas. Free download from the author's official itch.io page: joel-tilet.itch.io/levil-devil-assets. That page does not publish explicit licence terms, so the pack is used with credit and gratitude. BAITFALL's logo, backgrounds, level layout and title are original and do not reuse the pack's scenes.":
 		"《Levil Devil Assets》由 Eyoel Issayas 制作，可从作者官方 itch.io 页面（joel-tilet.itch.io/levil-devil-assets）免费下载。该页面未公布明确的许可条款，因此本作在使用时注明作者并致以谢意。BAITFALL 的标志、背景、关卡布局与标题均为原创，未沿用素材包中的场景。",
 	"Silkscreen by Jason Kottke and Fusion Pixel by TakWolf - both SIL Open Font License 1.1. Full licence texts ship in game/assets/fonts/.":
@@ -81,6 +102,7 @@ const ZH := {
 	"RESTART ROOM": "重开房间",
 	"MAIN MENU": "主菜单",
 	"ESC  RESUME": "ESC  继续",
+	"TAP  RESUME": "点按继续",
 
 	# ------------------------------------------------------------------- hud ----
 	"ROOM %02d": "房间 %02d",
@@ -97,6 +119,7 @@ const ZH := {
 	"GRAVITY FLIPPED": "方向错了",
 	"ROOM CLEAR": "房间通过",
 	"CRUMBS  %d/%d": "碎屑  %d/%d",
+	"TAP  <  >  TO MOVE      TAP  JUMP": "点按 < > 移动      点按 跳",
 
 	# ----------------------------------------------------------------- traps ----
 	"EXIT": "出口",

@@ -16,6 +16,7 @@ extends CanvasLayer
 @onready var quip: Label = $Root/Quip
 @onready var crumbs: Array[ColorRect] = [$Root/Crumb0, $Root/Crumb1, $Root/Crumb2]
 
+var touch_controls: TouchControls
 var deaths := 0
 var elapsed := 0.0
 var _title_tween: Tween
@@ -135,16 +136,79 @@ func show_toast(text: String, color := TilePainter.RED) -> void:
 
 func show_quip(text: String) -> void:
 	quip.text = text
+	quip.position.y = 34.0
 	quip.pivot_offset = quip.size * 0.5
-	quip.add_theme_color_override("font_color", TilePainter.RED_HOT)
+	quip.add_theme_color_override("font_color", TilePainter.RED)
 	if _quip_tween and _quip_tween.is_valid():
 		_quip_tween.kill()
 	quip.modulate.a = 0.0
-	quip.scale = Vector2(1.35, 1.35)
+	quip.scale = Vector2(1.1, 1.1)
 	_quip_tween = create_tween()
 	_quip_tween.set_parallel(true)
 	_quip_tween.tween_property(quip, "modulate:a", 1.0, 0.08)
 	_quip_tween.tween_property(quip, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_quip_tween.set_parallel(false)
-	_quip_tween.tween_interval(0.8)
+	_quip_tween.tween_interval(0.35)
 	_quip_tween.tween_property(quip, "modulate:a", 0.0, 0.3)
+
+
+## True when the on-screen gamepad should be shown: real touch hardware, any
+## mobile build, or the `-- --touch` desktop test flag.
+static func touch_enabled() -> bool:
+	return DisplayServer.is_touchscreen_available() or OS.has_feature("mobile") or "--touch" in OS.get_cmdline_user_args()
+
+
+func install_controls(level: Level) -> void:
+	var touch := touch_enabled()
+	if level.level_number == 1 and not GameManager.has_record(1):
+		var hint_text := "TAP  <  >  TO MOVE      TAP  JUMP" if touch else "A D   MOVE      SPACE   JUMP      R   RETRY"
+		var hint := UiStyle.make_label(hint_text, Locale.label_size(8), TilePainter.RED, true)
+		hint.position = Vector2(24,56)
+		root.add_child(hint)
+		var fade := hint.create_tween()
+		fade.tween_interval(3.0)
+		fade.tween_property(hint, "modulate:a", 0.0, 0.4)
+		fade.tween_callback(hint.queue_free)
+	var heading := UiStyle.make_label("%02d   /   %s" % [level.level_number, Locale.t(level.level_title)], Locale.label_size(10), TilePainter.RED, true)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.position = Vector2(96,8)
+	heading.size = Vector2(448,18)
+	root.add_child(heading)
+	$Root/ResetIcon.position.x += 17
+	for i in 2:
+		var button := Button.new()
+		button.flat = true
+		button.focus_mode = Control.FOCUS_NONE
+		button.position = Vector2(38*i,0)
+		button.size = Vector2(38,36)
+		button.pressed.connect(level._restart if i else func() -> void:
+			if level.state == Level.STATE_PLAYING:
+				level.pause_menu.open()
+		)
+		root.add_child(button)
+	if touch:
+		touch_controls = TouchControls.new()
+		touch_controls.name = "TouchControls"
+		root.add_child(touch_controls)
+		get_viewport().size_changed.connect(_fit_safe_area)
+		_fit_safe_area()
+
+
+## Hide the touch pads (and release anything they are holding) while a menu or
+## a room transition owns the screen.
+func set_touch_active(active: bool) -> void:
+	if touch_controls:
+		touch_controls.set_active(active)
+
+
+func _fit_safe_area() -> void:
+	if not OS.has_feature("mobile"):
+		return
+	var safe := Rect2(DisplayServer.get_display_safe_area())
+	if not safe.has_area():
+		return
+	var logical := get_viewport().get_screen_transform().affine_inverse() * safe
+	var rect := logical.intersection(Rect2(0,0,640,360))
+	if rect.has_area():
+		root.position = rect.position
+		root.scale = rect.size / Vector2(640,360)

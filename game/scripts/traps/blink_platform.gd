@@ -1,8 +1,6 @@
 class_name BlinkPlatform
 extends StaticBody2D
-## A "marked card" platform: solid for `on_time` seconds, then it flickers and
-## flips out of existence for `off_time` seconds before popping back. Collision is a
-## real StaticBody2D on layer 1 whose shape is toggled; the flicker telegraphs the drop.
+## A timed card that flickers, then disappears until the next attempt.
 ## Origin = TOP-LEFT corner like GroundBlock.
 
 @export var size := Vector2(128, 24):
@@ -11,7 +9,6 @@ extends StaticBody2D
 		if is_node_ready():
 			_rebuild()
 @export var on_time := 2.6
-@export var off_time := 0.9
 @export var warning_time := 0.5
 @export var phase := 0.0
 
@@ -44,21 +41,16 @@ func _rebuild() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_t += delta
-	var cycle := on_time + off_time
-	var local := fposmod(_t + phase, cycle)
-	var should_be_solid := local < on_time
-	if should_be_solid != _solid:
-		_solid = should_be_solid
-		Trap.set_shape_enabled(_shape, _solid)
-	# Telegraph: solid platforms flicker during their last warning_time seconds,
-	# and a switched-off card vanishes completely.
 	if not _solid:
+		return
+	_t += delta
+	var left := time_until_off()
+	if left <= 0.0:
+		_solid = false
+		Trap.set_shape_enabled(_shape, false)
 		modulate.a = 0.0
-	elif on_time - local < warning_time:
+	elif left < warning_time:
 		modulate.a = 0.45 + 0.55 * absf(sin(_t * 34.0))
-	else:
-		modulate.a = 1.0
 
 
 func _draw() -> void:
@@ -82,23 +74,12 @@ func is_solid() -> bool:
 	return _solid
 
 
-## Seconds of solidity left in the current on-phase (0 when switched off).
 func time_until_off() -> float:
-	if not _solid:
-		return 0.0
-	var cycle := on_time + off_time
-	var local := fposmod(_t + phase, cycle)
-	return maxf(on_time - local, 0.0)
+	return maxf(on_time - _t - phase, 0.0)
 
 
 func reset_trap() -> void:
 	_t = 0.0
 	_solid = true
 	modulate.a = 1.0
-	if _shape != null:
-		Trap.set_shape_enabled(_shape, true)
-	# Re-evaluate phase immediately (off-phase phases start vanished, never solid).
-	var cycle := on_time + off_time
-	var local := fposmod(phase, cycle)
-	_solid = local < on_time
-	Trap.set_shape_enabled(_shape, _solid)
+	Trap.set_shape_enabled(_shape, true)

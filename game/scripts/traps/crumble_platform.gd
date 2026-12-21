@@ -1,8 +1,7 @@
 class_name CrumblePlatform
 extends StaticBody2D
 ## Deceptive platform: looks exactly like solid ground, but once the player lands on it
-## it cracks, shakes for `crumble_delay` seconds, then collapses. It restores itself after
-## `respawn_delay` (or when the level resets on death).
+## it cracks, shakes for `crumble_delay` seconds, then collapses. Only an attempt reset restores it.
 ## Origin = TOP-LEFT corner. Collision on layer 5 ("platforms").
 
 signal triggered(world_pos: Vector2, shake: float)
@@ -15,7 +14,6 @@ enum State { SOLID, SHAKING, FALLING, GONE }
 		if is_node_ready():
 			_rebuild()
 @export var crumble_delay := 0.55
-@export var respawn_delay := 1.6
 @export var fall_gravity := 1500.0
 
 var _state: State = State.SOLID
@@ -26,7 +24,6 @@ var _shake_t := 0.0
 var _shake_amount := 0.0
 var _shake_offset := Vector2.ZERO
 var _home := Vector2.ZERO
-var _respawn_timer := 0.0
 var _shape: CollisionShape2D
 var _sensor: Area2D
 var _sensor_shape: CollisionShape2D
@@ -132,24 +129,10 @@ func _physics_process(delta: float) -> void:
 			if _t >= 0.55 or position.y > _home.y + 340.0:
 				_state = State.GONE
 				visible = false
-				_respawn_timer = respawn_delay
-		State.GONE:
-			_respawn_timer -= delta
-			if _respawn_timer <= 0.0:
-				_reset_soft()
-
-
-## Restore without any pop effect (used by the respawn timer).
-func _reset_soft() -> void:
-	_restore()
 
 
 ## Full reset, called by the level on player death.
 func reset_trap() -> void:
-	_restore()
-
-
-func _restore() -> void:
 	_state = State.SOLID
 	position = _home
 	rotation = 0.0

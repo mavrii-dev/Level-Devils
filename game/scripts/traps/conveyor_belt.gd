@@ -61,10 +61,12 @@ func _draw() -> void:
 	var spacing := 18.0
 	var offset := fposmod(_t * tread_speed * dir, spacing)
 	var x := -spacing + offset
-	while x < width:
-		var tip := Vector2(x + 5.0 * dir, -2.0 + h * 0.5)
-		var a := Vector2(x, -2.0 + 1.5)
-		var b := Vector2(x, -2.0 + h - 1.5)
-		draw_line(a, tip, TilePainter.GOLD, 2.0)
-		draw_line(b, tip, TilePainter.GOLD, 2.0)
+	while x < width + spacing:
+		var tip_x := x + 5.0 * dir
+		if minf(x, tip_x) >= 2.0 and maxf(x, tip_x) <= width - 2.0:
+			var tip := Vector2(tip_x, -2.0 + h * 0.5)
+			var a := Vector2(x, -2.0 + 1.5)
+			var b := Vector2(x, -2.0 + h - 1.5)
+			draw_line(a, tip, TilePainter.GOLD, 2.0)
+			draw_line(b, tip, TilePainter.GOLD, 2.0)
 		x += spacing

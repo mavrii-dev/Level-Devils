@@ -65,6 +65,13 @@ func present(stats: Dictionary) -> void:
 		best_label.visible = false
 	var has_next := bool(stats.get("has_next", false))
 	next_button.visible = has_next
+	if not has_next:
+		question = true
+		title_label.text = "YOU DID IT!"
+		rank_label.text = "WAS IT WORTH IT?"
+		stats_label.text = "TOTAL DEATHS  %d" % GameManager.lifetime_deaths
+		play_again_button.text = "YES"
+		menu_button.text = "NO"
 	sub_label.text = Locale.t("ANOTHER ROOM IS WAITING. IT HEARD YOU." if has_next else "THE HOUSE LETS YOU GO. FOR NOW.")
 	visible = true
 	root.modulate.a = 0.0
@@ -87,10 +94,33 @@ func _on_next() -> void:
 
 
 func _on_play_again() -> void:
+	if question:
+		answer(true)
+		return
 	AudioManager.play_sfx("ui_select", 0.0)
 	restart_requested.emit()
 
 
 func _on_menu() -> void:
+	if question:
+		answer(false)
+		return
 	AudioManager.play_sfx("ui_back", 0.0)
 	menu_requested.emit()
+
+var question := false
+
+func answer(yes:bool) -> void:
+	question = false
+	AudioManager.play_sfx("ui_select")
+	rank_label.text = "GET SOME HELP." if yes else "UNDERSTANDABLE."
+	best_label.hide()
+	play_again_button.hide()
+	menu_button.hide()
+	await get_tree().create_timer(1.5).timeout
+	title_label.text = "BAIT FALL"
+	sub_label.text = "MADE BY MAVRII"
+	rank_label.text = "%d / %d" % [GameManager.level_count(), GameManager.level_count()]
+	menu_button.text = "MAIN MENU"
+	menu_button.show()
+	menu_button.grab_focus()
