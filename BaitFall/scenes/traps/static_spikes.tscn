@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/traps/static_spikes.gd" id="1_spikes"]
+[ext_resource type="Texture2D" path="res://assets/sprites/original/spikes.png" id="2_png"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hazard"]
+size = Vector2(80, 22)
+
+[node name="StaticSpikes" type="Node2D"]
+script = ExtResource("1_spikes")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_png")
+
+[node name="Hazard" type="Area2D" parent="."]
+collision_layer = 4
+monitoring = false
+
+[node name="Shape" type="CollisionShape2D" parent="Hazard"]
+shape = SubResource("RectangleShape2D_hazard")

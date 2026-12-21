@@ -1,0 +1,163 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/UI/hud.gd" id="1_hud"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Regular.ttf" id="2_regular"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Bold.ttf" id="3_bold"]
+[ext_resource type="Script" path="res://scripts/UI/reset_icon.gd" id="4_reset"]
+
+[node name="HUD" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_hud")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PauseBarA" type="ColorRect" parent="Root"]
+layout_mode = 0
+offset_left = 11.0
+offset_top = 10.0
+offset_right = 15.0
+offset_bottom = 24.0
+color = Color(0.34, 0.08, 0.02, 1)
+mouse_filter = 2
+
+[node name="PauseBarB" type="ColorRect" parent="Root"]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 10.0
+offset_right = 22.0
+offset_bottom = 24.0
+color = Color(0.34, 0.08, 0.02, 1)
+mouse_filter = 2
+
+[node name="ResetIcon" type="Control" parent="Root"]
+layout_mode = 0
+offset_left = 29.0
+offset_top = 9.0
+offset_right = 45.0
+offset_bottom = 25.0
+mouse_filter = 2
+script = ExtResource("4_reset")
+
+[node name="Crumb0" type="ColorRect" parent="Root"]
+layout_mode = 0
+offset_left = 297.0
+offset_top = 10.0
+offset_right = 306.0
+offset_bottom = 19.0
+color = Color(0.34, 0.08, 0.02, 1)
+mouse_filter = 2
+
+[node name="Crumb1" type="ColorRect" parent="Root"]
+layout_mode = 0
+offset_left = 311.0
+offset_top = 10.0
+offset_right = 320.0
+offset_bottom = 19.0
+color = Color(0.34, 0.08, 0.02, 1)
+mouse_filter = 2
+
+[node name="Crumb2" type="ColorRect" parent="Root"]
+layout_mode = 0
+offset_left = 325.0
+offset_top = 10.0
+offset_right = 334.0
+offset_bottom = 19.0
+color = Color(0.34, 0.08, 0.02, 1)
+mouse_filter = 2
+
+[node name="DeathsLabel" type="Label" parent="Root"]
+layout_mode = 0
+offset_left = 520.0
+offset_top = 8.0
+offset_right = 628.0
+offset_bottom = 22.0
+theme_override_colors/font_color = Color(0.34, 0.08, 0.02, 1)
+theme_override_fonts/font = ExtResource("3_bold")
+theme_override_font_sizes/font_size = 8
+text = "DEATHS    0"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="CoinsLabel" type="Label" parent="Root"]
+visible = false
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 10.0
+offset_bottom = 10.0
+theme_override_colors/font_color = Color(0.34, 0.08, 0.02, 1)
+theme_override_fonts/font = ExtResource("2_regular")
+theme_override_font_sizes/font_size = 8
+
+[node name="TitleCard" type="Control" parent="Root"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 96.0
+offset_right = 640.0
+offset_bottom = 172.0
+mouse_filter = 2
+
+[node name="Line1" type="Label" parent="Root/TitleCard"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 640.0
+offset_bottom = 24.0
+theme_override_colors/font_color = Color(0.34, 0.08, 0.02, 1)
+theme_override_fonts/font = ExtResource("3_bold")
+theme_override_font_sizes/font_size = 24
+text = "ROOM 01"
+horizontal_alignment = 1
+
+[node name="Line2" type="Label" parent="Root/TitleCard"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 28.0
+offset_right = 640.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(0.56, 0.14, 0.03, 1)
+theme_override_fonts/font = ExtResource("2_regular")
+theme_override_font_sizes/font_size = 8
+text = "HOUSE RULES"
+horizontal_alignment = 1
+
+[node name="Line3" type="Label" parent="Root/TitleCard"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 48.0
+offset_right = 640.0
+offset_bottom = 60.0
+theme_override_colors/font_color = Color(0.56, 0.14, 0.03, 1)
+theme_override_fonts/font = ExtResource("2_regular")
+theme_override_font_sizes/font_size = 8
+text = ""
+horizontal_alignment = 1
+
+[node name="Toast" type="Label" parent="Root"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 34.0
+offset_right = 640.0
+offset_bottom = 50.0
+theme_override_colors/font_color = Color(0.34, 0.08, 0.02, 1)
+theme_override_fonts/font = ExtResource("3_bold")
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 1
+
+[node name="Quip" type="Label" parent="Root"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 176.0
+offset_right = 640.0
+offset_bottom = 194.0
+theme_override_colors/font_color = Color(0.56, 0.14, 0.03, 1)
+theme_override_fonts/font = ExtResource("3_bold")
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 1

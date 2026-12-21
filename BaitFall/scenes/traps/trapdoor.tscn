@@ -1,0 +1,28 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/traps/trapdoor.gd" id="1_door"]
+[ext_resource type="Script" path="res://scripts/traps/ground_half.gd" id="2_half"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sensor"]
+size = Vector2(88, 12)
+
+[node name="Trapdoor" type="Node2D"]
+z_index = -1
+script = ExtResource("1_door")
+
+[node name="Left" type="StaticBody2D" parent="."]
+collision_layer = 16
+script = ExtResource("2_half")
+
+[node name="Right" type="StaticBody2D" parent="."]
+position = Vector2(48, 0)
+collision_layer = 16
+script = ExtResource("2_half")
+
+[node name="Sensor" type="Area2D" parent="."]
+position = Vector2(48, -4)
+collision_layer = 8
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape2D" parent="Sensor"]
+shape = SubResource("RectangleShape2D_sensor")

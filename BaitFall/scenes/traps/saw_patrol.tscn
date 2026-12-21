@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/traps/saw_patrol.gd" id="1_saw"]
+[ext_resource type="Texture2D" path="res://assets/sprites/original/saw.png" id="2_png"]
+
+[node name="SawPatrol" type="Area2D"]
+collision_layer = 4
+monitoring = false
+script = ExtResource("1_saw")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_png")

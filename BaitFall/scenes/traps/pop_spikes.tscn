@@ -1,0 +1,34 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/traps/pop_spikes.gd" id="1_spikes"]
+[ext_resource type="Texture2D" path="res://assets/sprites/original/spikes.png" id="2_png"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hazard"]
+size = Vector2(60, 26)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_trigger"]
+size = Vector2(200, 100)
+
+[node name="PopSpikes" type="Node2D"]
+z_index = -1
+script = ExtResource("1_spikes")
+
+[node name="Moving" type="Node2D" parent="."]
+
+[node name="Sprite" type="Sprite2D" parent="Moving"]
+texture = ExtResource("2_png")
+centered = false
+
+[node name="Hazard" type="Area2D" parent="Moving"]
+collision_layer = 4
+monitoring = false
+
+[node name="Shape" type="CollisionShape2D" parent="Moving/Hazard"]
+shape = SubResource("RectangleShape2D_hazard")
+
+[node name="Trigger" type="Area2D" parent="."]
+collision_layer = 8
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape2D" parent="Trigger"]
+shape = SubResource("RectangleShape2D_trigger")

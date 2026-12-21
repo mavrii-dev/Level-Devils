@@ -1,0 +1,192 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/UI/settings_panel.gd" id="1_settings"]
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Bold.ttf" id="2_bold"]
+
+[node name="SettingsPanel" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_settings")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.29, 0.05, 0.01, 0.72)
+
+[node name="Box" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 150.0
+offset_top = 16.0
+offset_right = 490.0
+offset_bottom = 344.0
+
+[node name="Margin" type="MarginContainer" parent="Box"]
+layout_mode = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 2
+
+[node name="Layout" type="VBoxContainer" parent="Box/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Box/Margin/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.34, 0.08, 0.02, 1)
+theme_override_fonts/font = ExtResource("2_bold")
+theme_override_font_sizes/font_size = 16
+text = "SETTINGS"
+horizontal_alignment = 1
+
+[node name="Sub" type="Label" parent="Box/Margin/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.56, 0.14, 0.03, 1)
+theme_override_font_sizes/font_size = 8
+text = "TUNED FOR MAXIMUM SUSPICION."
+horizontal_alignment = 1
+
+[node name="LangRow" type="HBoxContainer" parent="Box/Margin/Layout"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Box/Margin/Layout/LangRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.34, 0.08, 0.02, 1)
+theme_override_font_sizes/font_size = 12
+text = "LANGUAGE"
+vertical_alignment = 1
+
+[node name="Toggle" type="Button" parent="Box/Margin/Layout/LangRow"]
+custom_minimum_size = Vector2(70, 24)
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "ENGLISH"
+
+[node name="Spacer" type="Control" parent="Box/Margin/Layout"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+
+[node name="MusicRow" type="HBoxContainer" parent="Box/Margin/Layout"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Box/Margin/Layout/MusicRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.34, 0.08, 0.02, 1)
+theme_override_font_sizes/font_size = 12
+text = "MUSIC"
+vertical_alignment = 1
+
+[node name="Minus" type="Button" parent="Box/Margin/Layout/MusicRow"]
+custom_minimum_size = Vector2(26, 24)
+layout_mode = 2
+text = "-"
+
+[node name="Value" type="Label" parent="Box/Margin/Layout/MusicRow"]
+custom_minimum_size = Vector2(52, 24)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.56, 0.14, 0.03, 1)
+theme_override_fonts/font = ExtResource("2_bold")
+theme_override_font_sizes/font_size = 8
+text = "80%"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Plus" type="Button" parent="Box/Margin/Layout/MusicRow"]
+custom_minimum_size = Vector2(26, 24)
+layout_mode = 2
+text = "+"
+
+[node name="SfxRow" type="HBoxContainer" parent="Box/Margin/Layout"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Box/Margin/Layout/SfxRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.34, 0.08, 0.02, 1)
+theme_override_font_sizes/font_size = 12
+text = "SOUND FX"
+vertical_alignment = 1
+
+[node name="Minus" type="Button" parent="Box/Margin/Layout/SfxRow"]
+custom_minimum_size = Vector2(26, 24)
+layout_mode = 2
+text = "-"
+
+[node name="Value" type="Label" parent="Box/Margin/Layout/SfxRow"]
+custom_minimum_size = Vector2(52, 24)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.56, 0.14, 0.03, 1)
+theme_override_fonts/font = ExtResource("2_bold")
+theme_override_font_sizes/font_size = 8
+text = "90%"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Plus" type="Button" parent="Box/Margin/Layout/SfxRow"]
+custom_minimum_size = Vector2(26, 24)
+layout_mode = 2
+text = "+"
+
+[node name="ShakeRow" type="HBoxContainer" parent="Box/Margin/Layout"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Box/Margin/Layout/ShakeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.34, 0.08, 0.02, 1)
+theme_override_font_sizes/font_size = 12
+text = "SCREEN SHAKE"
+vertical_alignment = 1
+
+[node name="Toggle" type="Button" parent="Box/Margin/Layout/ShakeRow"]
+custom_minimum_size = Vector2(70, 24)
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "ON"
+
+[node name="FullRow" type="HBoxContainer" parent="Box/Margin/Layout"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Label" type="Label" parent="Box/Margin/Layout/FullRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.34, 0.08, 0.02, 1)
+theme_override_font_sizes/font_size = 12
+text = "FULLSCREEN"
+vertical_alignment = 1
+
+[node name="Toggle" type="Button" parent="Box/Margin/Layout/FullRow"]
+custom_minimum_size = Vector2(70, 24)
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "OFF"
+
+[node name="Spacer2" type="Control" parent="Box/Margin/Layout"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+
+[node name="BackButton" type="Button" parent="Box/Margin/Layout"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+text = "BACK"
