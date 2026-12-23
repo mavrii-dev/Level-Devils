@@ -11,8 +11,8 @@ config_version=5
 [application]
 
 config/name="Baitfall"
-config/description="BAITFALL — a minimalist one-room trap platformer. The floor is lying to you."
-config/version="3.1.0"
+config/description="BAITFALL — a 30-room trap platformer. The floor is lying to you."
+config/version="4.1.0"
 config/quit_on_go_back=false
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")

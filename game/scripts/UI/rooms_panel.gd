@@ -97,6 +97,8 @@ func _rebuild() -> void:
 		else:
 			record_text = Locale.t("NO RECORD YET")
 		text_box.add_child(UiStyle.make_label(record_text, Locale.label_size(8), Color(TilePainter.RED, 0.8)))
+		if level_number in [1,20] and GameManager.coins.get(level_number,0) != 7:
+			text_box.add_child(UiStyle.make_label("ALL 3 COINS OPEN A SECRET ROOM",8,TilePainter.RED_HOT,true))
 		var enter := Button.new()
 		enter.name = "Enter"
 		enter.text = Locale.t("ENTER")

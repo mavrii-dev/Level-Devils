@@ -2,7 +2,7 @@ class_name HUD
 extends CanvasLayer
 ## In-level HUD kept as bare as Level Devil's: pause bars and a restart glyph in
 ## the top-left corner, a visible per-level death counter, a row of crumb pips
-## along the top-centre, and a title card that fades out on its own. Time is
+## next to restart, and a title card that fades out on its own. Time is
 ## tracked silently and only shown on the level-complete screen.
 
 @onready var root: Control = $Root
@@ -29,6 +29,13 @@ func _ready() -> void:
 	title_card.modulate.a = 0.0
 	toast.modulate.a = 0.0
 	quip.modulate.a = 0.0
+	quip.position = Vector2(168,304)
+	quip.size = Vector2(304,22)
+	quip.add_theme_font_size_override("font_size",8)
+	quip.add_theme_color_override("font_color",TilePainter.CREAM)
+	var clue_box := StyleBoxFlat.new()
+	clue_box.bg_color = TilePainter.RED
+	quip.add_theme_stylebox_override("normal",clue_box)
 	_set_crumb_dots(0, crumbs.size())
 	_refresh_deaths_label()
 	Locale.changed.connect(_refresh_deaths_label)
@@ -73,24 +80,24 @@ func set_deaths(count: int, bump := false) -> void:
 			tw.tween_property(deaths_label, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
-func set_coins(count: int, total: int, bump := false) -> void:
+func set_coins(count: int, total: int, mask: int, slot := -1) -> void:
 	# Kept as hidden text for tests / accessibility; the visible HUD uses dots.
 	coins_label.text = Locale.fmt("CRUMBS  %d/%d", [count, total])
-	_set_crumb_dots(count, total)
-	if bump and count > 0 and count <= crumbs.size():
-		var dot := crumbs[count - 1]
+	_set_crumb_dots(mask, total)
+	if slot >= 0 and slot < crumbs.size():
+		var dot := crumbs[slot]
 		dot.scale = Vector2(1.6, 1.6)
 		var tw := create_tween()
 		tw.tween_property(dot, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## Level Devil style progress pips: one red square per crumb, dimmed until found.
-func _set_crumb_dots(count: int, total: int) -> void:
+func _set_crumb_dots(mask: int, total: int) -> void:
 	for i in crumbs.size():
 		var dot := crumbs[i]
 		dot.visible = i < total
 		if i < total:
-			dot.color = Color(TilePainter.RED, 1.0 if i < count else 0.45)
+			dot.color = Color(TilePainter.RED, 1.0 if mask & (1 << i) else 0.35)
 			dot.pivot_offset = dot.size * 0.5
 
 
@@ -136,19 +143,17 @@ func show_toast(text: String, color := TilePainter.RED) -> void:
 
 func show_quip(text: String) -> void:
 	quip.text = text
-	quip.position.y = 34.0
 	quip.pivot_offset = quip.size * 0.5
-	quip.add_theme_color_override("font_color", TilePainter.RED)
 	if _quip_tween and _quip_tween.is_valid():
 		_quip_tween.kill()
 	quip.modulate.a = 0.0
-	quip.scale = Vector2(1.1, 1.1)
+	quip.scale = Vector2(0.95, 0.95)
 	_quip_tween = create_tween()
 	_quip_tween.set_parallel(true)
 	_quip_tween.tween_property(quip, "modulate:a", 1.0, 0.08)
 	_quip_tween.tween_property(quip, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_quip_tween.set_parallel(false)
-	_quip_tween.tween_interval(0.35)
+	_quip_tween.tween_interval(2.25)
 	_quip_tween.tween_property(quip, "modulate:a", 0.0, 0.3)
 
 
@@ -171,8 +176,9 @@ func install_controls(level: Level) -> void:
 		fade.tween_callback(hint.queue_free)
 	var heading := UiStyle.make_label("%02d   /   %s" % [level.level_number, Locale.t(level.level_title)], Locale.label_size(10), TilePainter.RED, true)
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.position = Vector2(96,8)
-	heading.size = Vector2(448,18)
+	heading.name = "RoomHeading"
+	heading.position = Vector2(144,8)
+	heading.size = Vector2(352,18)
 	root.add_child(heading)
 	$Root/ResetIcon.position.x += 17
 	for i in 2:

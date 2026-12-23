@@ -7,6 +7,9 @@ var history: Array[Vector2] = []
 var echo_sprite: Sprite2D
 var beats := {}
 var prediction := -1.0
+var pulleys: Array[int] = []
+
+const ECHO_LEDGES := [390,655,880,1140]
 
 func _build() -> void:
 	door_origin = door.position
@@ -25,7 +28,9 @@ func _build() -> void:
 			slab(2520,3040)
 		17:
 			slab(0,300)
-			islands(400,4)
+			for i in ECHO_LEDGES.size():
+				var a: int = ECHO_LEDGES[i]
+				slab(a,a+[160,120,160,130][i])
 			slab(1360,1850)
 			islands(1950,5)
 			slab(3150,3600)
@@ -41,8 +46,11 @@ func _build() -> void:
 			slab(3940,4160)
 		19:
 			slab(0,300)
-			islands(400,4)
-			slab(1360,1660)
+			slab(400,560,515)
+			slab(650,820,505)
+			slab(910,1050,510)
+			slab(1150,1300)
+			slab(1380,1660)
 			islands(1760,2)
 			slab(2240,2440)
 			slab(2440,2660)
@@ -58,6 +66,7 @@ func islands(first:int,count:int,y:int=560) -> void:
 		slab(a,a+140,y)
 
 func lift_pair(a:int) -> void:
+	pulleys.append(a)
 	slab(a,a+220,500)
 	slab(a+310,a+530,620)
 
@@ -87,7 +96,9 @@ func advance_course(x:float) -> void:
 			spikes(2830-dx,2890-dx,t)
 		17:
 			echo_run(x)
-			echo_islands(400,4)
+			if echo_sprite.visible and echo_sprite.position.y>=534:
+				for a in ECHO_LEDGES:
+					if echo_sprite.position.x>=a: drop(a)
 			landing_bait(1500)
 			spikes(1700,1750)
 			echo_islands(1950,5)
@@ -158,9 +169,12 @@ func counterweight(a:int,reverse:bool) -> void:
 func last_call(x:float) -> void:
 	if not returning:
 		echo_run(x)
-		echo_islands(400,4)
+		for a in [400,650,910,1150]:
+			if since("stair"+str(a),standing(a))>0.50: drop(a)
 		landing_bait(1480)
 		echo_islands(1760,2)
+		# The false row is followed by a real one at the next takeoff.
+		spikes(1690,1730,since("second",x>=1570))
 		# Jumping at the lift summons a low ceiling over its entrance.
 		if jump_x>=2200 and jump_x<2440: since("roof",true)
 		var roof := since("roof")
@@ -177,6 +191,7 @@ func last_call(x:float) -> void:
 			# No retreat to the lower lane once the lift docks.
 			hit(Rect2(0,415,bounds.end.x,340))
 			if t>1.65: block(bounds.end.x-(t-1.65)*248,bounds.end.x,850)
+		if since("landing",standing(610)) > 1.16: drop(610)
 		spikes(745,795,since("sting",x<=935),320)
 		# A full jump off the crumbling tile lands just shy of the handle.
 		spikes(176,208,since("handle",x<=340),320)
@@ -197,15 +212,14 @@ func _draw() -> void:
 		# Two pips extinguish in sequence as the switch approaches.
 		for i in 2:
 			paint(a+56+i*18,y+14,10,10,LIT if beats[a]<(i+1)*0.5 else INK)
-	if level_number==18:
-		for a in [400,2700]:
-			paint(a+110,240,310,5,INK)
-			for b in [a,a+310]:
-				var wheel := Vector2(b+110,242)
-				if floors[b].body.visible:
-					paint(b+108,242,5,floors[b].body.position.y-242,INK)
-				draw_circle(wheel,15,INK)
-				draw_circle(wheel,8,LIT)
+	for a in pulleys:
+		paint(a+110,240,310,5,INK)
+		for b in [a,a+310]:
+			var wheel := Vector2(b+110,242)
+			if floors[b].body.visible:
+				paint(b+108,242,5,floors[b].body.position.y-242,INK)
+			draw_circle(wheel,15,INK)
+			draw_circle(wheel,8,LIT)
 	if prediction>=0 and since("read")<0.32:
 		paint(prediction-29,554,58,6,INK)
 	if level_number==17:

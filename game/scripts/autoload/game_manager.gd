@@ -28,7 +28,60 @@ const LEVELS := [
 	{"scene": "res://campaign/17.tscn", "title": "Echo"},
 	{"scene": "res://campaign/18.tscn", "title": "Counterweight"},
 	{"scene": "res://campaign/19.tscn", "title": "Last Call"},
+	{"scene": "res://campaign/20.tscn", "title": "False Alarm"},
+	{"scene": "res://campaign/21.tscn", "title": "Low Profile"},
+	{"scene": "res://campaign/22.tscn", "title": "Short Lease"},
+	{"scene": "res://campaign/23.tscn", "title": "Vanishing Act"},
+	{"scene": "res://campaign/24.tscn", "title": "Thread the Needle"},
+	{"scene": "res://campaign/25.tscn", "title": "Hold Your Breath"},
+	{"scene": "res://campaign/26.tscn", "title": "Drift"},
+	{"scene": "res://campaign/27.tscn", "title": "Hot Feet"},
+	{"scene": "res://campaign/28.tscn", "title": "Duck Twice"},
+	{"scene": "res://campaign/29.tscn", "title": "Catch Me"},
+	{"scene": "res://campaign/30.tscn", "title": "The Gatekeeper"},
 ]
+const SKINS := ["Ink","Berry","Lagoon","Moss","Grape","Cherry","Night","Cobalt","Plum","Ember","Mint","Rose","Glacier"]
+const COLORS := ["000000","ac1251","007882","276528","6c2fa1","be1921","242055","0746af","711456","ab3306","087553","aa195d","284383"]
+const PRICES := [0,2,2,2,4,4,4,6,6,6,8,8,8]
+var wallet := 0
+var skin := 0
+var owned := [0]
+var coins := {}
+var secrets := {}
+
+func dress(id: int) -> ShaderMaterial:
+	if id == 0: return null
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://scripts/skin.gdshader")
+	mat.set_shader_parameter("cloth",Color(COLORS[id]))
+	mat.set_shader_parameter("style",id)
+	return mat
+
+func equip(id: int) -> bool:
+	if id < 0 or id >= SKINS.size(): return false
+	if id not in owned:
+		if wallet < PRICES[id]: return false
+		wallet -= PRICES[id]
+		owned.append(id)
+	skin = id
+	save_settings()
+	return true
+
+func collect(room: int, slot: int) -> bool:
+	var mask := int(coins.get(room,0))
+	if mask & (1 << slot): return false
+	coins[room] = mask | (1 << slot)
+	wallet += 1
+	save_settings()
+	return true
+
+func reset_rewards() -> void:
+	wallet = 0
+	skin = 0
+	owned = [0]
+	coins.clear()
+	secrets.clear()
+
 var lifetime_deaths := 0
 const FADE_COLOR := Color("6b1606")
 
@@ -84,6 +137,11 @@ func load_settings() -> void:
 		if cfg.has_section("campaign"):
 			lifetime_deaths = int(cfg.get_value("campaign", "deaths", 0))
 			records = _read_records(cfg)
+			wallet = cfg.get_value("rewards","wallet",0)
+			coins = cfg.get_value("rewards","coins",{})
+			owned = cfg.get_value("rewards","owned",[0])
+			skin = cfg.get_value("rewards","skin",0)
+			secrets = cfg.get_value("rewards","secrets",{})
 	_apply_settings()
 
 
@@ -121,6 +179,8 @@ func save_settings() -> void:
 		cfg.set_value("records", prefix + "deaths", int(rec["deaths"]))
 		cfg.set_value("records", prefix + "time", float(rec["time"]))
 	cfg.set_value("campaign", "deaths", lifetime_deaths)
+	for key in ["wallet","coins","owned","skin","secrets"]:
+		cfg.set_value("rewards",key,get(key))
 	if cfg.save(save_path) != OK:
 		push_warning("Could not save campaign")
 
@@ -168,6 +228,7 @@ func level_count() -> int:
 
 
 func level_scene(level_number: int) -> String:
+	if level_number in [31,32]: return "res://campaign/%d.tscn" % level_number
 	if level_number < 1 or level_number > LEVELS.size():
 		return ""
 	return String(LEVELS[level_number - 1]["scene"])
@@ -251,12 +312,18 @@ func fade_in(duration := 0.3) -> void:
 
 
 ## Fade to black, switch scenes, fade back in. Safe to call from UI callbacks.
-func change_scene(path: String, duration := 0.16) -> void:
+func change_scene(path: String, duration := 0.16, cleared_room := 0) -> void:
 	if _transitioning:
 		return
 	_transitioning = true
 	get_tree().paused = false
 	await fade_out(duration)
+	if has_next_level(cleared_room):
+		var map := preload("res://scripts/UI/room_map.gd").new()
+		_fade_layer.add_child(map)
+		map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		await map.advance(cleared_room)
+		map.queue_free()
 	var err := get_tree().change_scene_to_file(path)
 	if err != OK:
 		push_error("GameManager: failed to change scene to %s (error %d)" % [path, err])

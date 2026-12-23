@@ -121,9 +121,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func confirm_reset(button:Button) -> void:
 	if button.text == "RESET PROGRESS":
-		button.text = "ERASE ALL RECORDS? PRESS AGAIN"
+		button.text = "ERASE RECORDS, COINS AND SKINS? PRESS AGAIN"
 		return
 	GameManager.records.clear()
+	GameManager.reset_rewards()
 	GameManager.lifetime_deaths = 0
 	GameManager.save_settings()
 	button.text = "RESET PROGRESS"

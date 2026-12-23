@@ -23,7 +23,7 @@ func _ready() -> void:
 	player.camera.zoom = Vector2.ONE * 0.5
 	player.camera.position_smoothing_enabled = false
 	player.camera.top_level = true
-	upper_margin = 64 if level_number in [9,19] else 0
+	upper_margin = 64 if level_number in [9,19,27,28] else 0
 	player.camera.position = Vector2(640,490 - upper_margin)
 	player.platform_on_leave = CharacterBody2D.PLATFORM_ON_LEAVE_DO_NOTHING
 	player.jumped.connect(func(): jump_x = player.position.x)
@@ -145,7 +145,7 @@ func hit(r:Rect2) -> void:
 		player.die()
 
 func block(a:float,b:float,bottom:float) -> void:
-	if bottom<=0: return
+	if bottom<=0 or b<=a: return
 	var rect := Rect2(a,0,b-a,bottom)
 	danger.append([rect,0])
 	hit(rect)
@@ -154,11 +154,19 @@ func spikes(a:float,b:float,t:float=1.0,y:float=560,fake:bool=false) -> void:
 	if t<0: return
 	if t==0: AudioManager.play_sfx("pop_spikes",0.04,-3)
 	var h := minf(32,t*320)
-	teeth(Rect2(a,y-h,b-a,h),-1,fake)
+	# Clip the collision triangles and their artwork to the same live surface.
+	# Broken tiles, gaps and disabled bridges cannot host teeth.
+	for floor_data in floors.values():
+		var body: AnimatableBody2D = floor_data.body
+		if not body.visible or absf(body.position.y-y)>0.5: continue
+		var left := maxf(a,body.position.x)
+		var right := minf(b,body.position.x+floor_data.box.x)
+		if right-left>=2:
+			teeth(Rect2(left,y-h,right-left,h),-1,fake)
 
 func teeth(r:Rect2,dir:int,fake:bool=false) -> void:
 	if r.size.y<=0: return
-	danger.append([r,dir])
+	danger.append([r,dir,fake])
 	if fake: return
 	# Test only the portion of the triangular teeth under the player's feet.
 	var n := maxi(1,roundi(r.size.x/20))
@@ -341,6 +349,8 @@ func paint(x:float,y:float,w:float,h:float,c:Color) -> void:
 
 func terrain(pos:Vector2,size:Vector2) -> void:
 	paint(pos.x,pos.y,size.x,size.y,WALL)
+	paint(pos.x,pos.y,size.x,4,Color("99371b"))
+	if size.y<=40: paint(pos.x,pos.y+size.y-4,size.x,4,INK)
 
 func draw_gate() -> void:
 	var x := door.position.x
@@ -385,6 +395,7 @@ func _draw() -> void:
 		paint(144,484,10,76,INK)
 		paint(86,448,126,56,INK)
 		draw_string(UiStyle.bold(),Vector2(86,485),"JUMP!",HORIZONTAL_ALIGNMENT_CENTER,126,24,LIT)
+	_draw_signals()
 	draw_gate()
 	for item in danger:
 		var r:Rect2 = item[0]
@@ -397,6 +408,8 @@ func _draw() -> void:
 				var side := r.position.x if returning else r.end.x-6
 				paint(side,198,6,652,INK)
 			continue
+		if dir<0:
+			paint(r.position.x,r.end.y,r.size.x,4,INK if not item[2] else LIT)
 		var n := maxi(1,roundi(r.size.x/20))
 		var w := r.size.x/n
 		var base := r.end.y if dir<0 else r.position.y
@@ -405,3 +418,49 @@ func _draw() -> void:
 			var b := a+Vector2(w,0)
 			var tip := a+Vector2(w*0.5,dir*r.size.y)
 			draw_colored_polygon(PackedVector2Array([a,b,tip]),INK)
+
+
+func _timer_strip(a: int, key: String, duration: float) -> void:
+	var f: Dictionary = floors[a]
+	if not f.body.visible: return
+	var remaining := 1.0-clampf(since(key)/duration,0,1)
+	var pos: Vector2 = f.body.position
+	paint(pos.x+6,pos.y+9,(f.box.x-12)*remaining,5,LIT)
+
+func _draw_signals() -> void:
+	match level_number:
+		1,2,5,6,7,14,15:
+			var seams: Dictionary = {1:[370],2:[865],5:[220,760,910],6:[1060],7:[950],14:[420,950],15:[290,550]}
+			for a in seams[level_number]:
+				if not floors[a].body.visible: continue
+				for i in 4: paint(a+4*(i%2),560+4*i,4,4,INK)
+			if level_number==5: _timer_strip(850,"island",0.32)
+		3:
+			paint(492,198,78,10,INK)
+			paint(415,555,26,5,LIT)
+		4:
+			for x in [172,518,858]:
+				for i in 5: paint(x+5*i,584+i*3,5,30-6*i,LIT)
+		8:
+			_timer_strip(350,"a",0.45)
+			_timer_strip(550,"b",0.28)
+			_timer_strip(750,"lift",0.55)
+		9:
+			if events.has("turn"):
+				_timer_strip(740,"step",0.38)
+		10:
+			for x in [300,600]:
+				paint(x,198,120,7,INK)
+			paint(600,211,120,7,INK)
+			_timer_strip(880,"sink",0.85)
+		11:
+			for i in 4:
+				paint(250+250*i,578,60,6,LIT)
+		12:
+			if events.has("race"):
+				for a in [235,390,630,870]:
+					if floors[a].body.visible: paint(a,567,10,24,LIT)
+		13:
+			_timer_strip(340,"down",0.75)
+			_timer_strip(550,"split",0.25)
+			_timer_strip(625,"split",0.8)
