@@ -1,44 +1,33 @@
-class_name FlameBanner
-extends Control
-## The red title band from Level Devil's menu: a solid deep-red block whose
-## lower edge burns into the amber room. Deterministic jagged teeth with a slow
-## flicker so the menu breathes without any scenery.
+extends RefCounted
+## Chunky hand-set lettering with a dropped final L.
+const LETTERS := {
+	"B":["11110","11001","11001","11110","11001","11001","11110"],
+	"A":["01110","11011","11011","11111","11011","11011","11011"],
+	"I":["1111","0110","0110","0110","0110","0110","1111"],
+	"T":["111111","111111","001100","001100","001100","001100","001100"],
+	"F":["11111","11000","11000","11110","11000","11000","11000"],
+	"L":["11000","11000","11000","11000","11000","11111","11111"]
+}
 
-@export var banner_color := TilePainter.RED
-@export var edge_color := TilePainter.RED_HOT
-@export var band_height := 110.0
-@export var tooth := 14.0
-
-var _t := 0.0
-
-
-func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_process(true)
-
-
-func _process(delta: float) -> void:
-	_t += delta
-	queue_redraw()
-
-
-func _draw() -> void:
-	var w := size.x
-	draw_rect(Rect2(0.0, 0.0, w, band_height), banner_color, true)
-	# a hair of lighter red along the top edge keeps the band from going flat
-	draw_rect(Rect2(0.0, 0.0, w, 3.0), edge_color, true)
-
-	var x := -tooth
-	var i := 0
-	while x < w + tooth:
-		var n: float = sin(float(i) * 12.9898 + 4.1414) * 43758.5453
-		var r: float = n - floor(n)
-		var h: float = tooth * (0.45 + r * 0.9) + sin(_t * 2.0 + float(i) * 0.7) * 1.5
-		var pts := PackedVector2Array([
-			Vector2(x, band_height - 1.0),
-			Vector2(x + tooth * 0.5, band_height + h),
-			Vector2(x + tooth, band_height - 1.0),
-		])
-		draw_colored_polygon(pts, banner_color)
-		x += tooth
-		i += 1
+# Draw directly into the header at native pixel resolution.
+static func paint(img: Image) -> void:
+	for layer in 3:
+		var x := 198
+		for i in 8:
+			var glyph: Array = LETTERS["BAITFALL"[i]]
+			if i == 4: x += 10
+			var top := 14 + (5 if i == 7 else 0)
+			for row in 7:
+				for col in glyph[row].length():
+					if glyph[row][col] == "0": continue
+					var px: int = x+col*5
+					var py := top+row*5
+					match layer:
+						0: img.fill_rect(Rect2i(px-2,py-2,9,14),Color("2a090c"))
+						1: img.fill_rect(Rect2i(px,py,5,9),Color("a53319"))
+						2:
+							var color := Color("ffdc82") if i < 4 else Color("ff7442")
+							img.fill_rect(Rect2i(px,py,5,5),color)
+							if row == 0 or glyph[row-1][col] == "0":
+								img.fill_rect(Rect2i(px,py,5,1),Color("fff6bc") if i < 4 else Color("ffb359"))
+			x += (glyph[0].length()+1)*5

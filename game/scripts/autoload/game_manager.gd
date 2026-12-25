@@ -4,19 +4,86 @@ extends Node
 
 signal settings_changed
 
-const SETTINGS_PATH := "user://baitfall_settings.cfg"
+var save_path := "user://eclipse.cfg"
 const SCENE_INTRO := "res://scenes/intro.tscn"
 const SCENE_MENU := "res://scenes/main_menu.tscn"
 ## Rooms in play order. `title` is the English source string; Locale translates it.
 const LEVELS := [
-	{"scene": "res://scenes/level_01.tscn", "title": "House Rules"},
-	{"scene": "res://scenes/level_02.tscn", "title": "Second Thoughts"},
-	{"scene": "res://scenes/level_03.tscn", "title": "Bad Habits"},
-	{"scene": "res://scenes/level_04.tscn", "title": "The House Always Wins"},
-	{"scene": "res://scenes/level_05.tscn", "title": "No Way Out"},
+	{"scene": "res://campaign/01.tscn", "title": "A Normal Day"},
+	{"scene": "res://campaign/02.tscn", "title": "Nice Landing"},
+	{"scene": "res://campaign/03.tscn", "title": "Heads Up"},
+	{"scene": "res://campaign/04.tscn", "title": "Run."},
+	{"scene": "res://campaign/05.tscn", "title": "Second Thoughts"},
+	{"scene": "res://campaign/06.tscn", "title": "Almost There"},
+	{"scene": "res://campaign/07.tscn", "title": "Don't Jump"},
+	{"scene": "res://campaign/08.tscn", "title": "The Floor Is Listening"},
+	{"scene": "res://campaign/09.tscn", "title": "Wrong Way"},
+	{"scene": "res://campaign/10.tscn", "title": "Patience"},
+	{"scene": "res://campaign/11.tscn", "title": "Muscle Memory"},
+	{"scene": "res://campaign/12.tscn", "title": "Domino Effect"},
+	{"scene": "res://campaign/13.tscn", "title": "No Safe Place"},
+	{"scene": "res://campaign/14.tscn", "title": "One Last Thing"},
+	{"scene": "res://campaign/15.tscn", "title": "Bait Fall"},
+	{"scene": "res://campaign/16.tscn", "title": "Off Beat"},
+	{"scene": "res://campaign/17.tscn", "title": "Echo"},
+	{"scene": "res://campaign/18.tscn", "title": "Counterweight"},
+	{"scene": "res://campaign/19.tscn", "title": "Last Call"},
+	{"scene": "res://campaign/20.tscn", "title": "False Alarm"},
+	{"scene": "res://campaign/21.tscn", "title": "Low Profile"},
+	{"scene": "res://campaign/22.tscn", "title": "Short Lease"},
+	{"scene": "res://campaign/23.tscn", "title": "Vanishing Act"},
+	{"scene": "res://campaign/24.tscn", "title": "Thread the Needle"},
+	{"scene": "res://campaign/25.tscn", "title": "Hold Your Breath"},
+	{"scene": "res://campaign/26.tscn", "title": "Drift"},
+	{"scene": "res://campaign/27.tscn", "title": "Hot Feet"},
+	{"scene": "res://campaign/28.tscn", "title": "Duck Twice"},
+	{"scene": "res://campaign/29.tscn", "title": "Catch Me"},
+	{"scene": "res://campaign/30.tscn", "title": "The Gatekeeper"},
 ]
+const SKINS := ["Ink","Berry","Lagoon","Moss","Grape","Cherry","Night","Cobalt","Plum","Ember","Mint","Rose","Glacier"]
+const COLORS := ["000000","ac1251","007882","276528","6c2fa1","be1921","242055","0746af","711456","ab3306","087553","aa195d","284383"]
+const PRICES := [0,2,2,2,4,4,4,6,6,6,8,8,8]
+var wallet := 0
+var skin := 0
+var owned := [0]
+var coins := {}
+var secrets := {}
 
-const FADE_COLOR := Color("2a0800")
+func dress(id: int) -> ShaderMaterial:
+	if id == 0: return null
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://scripts/skin.gdshader")
+	mat.set_shader_parameter("cloth",Color(COLORS[id]))
+	mat.set_shader_parameter("style",id)
+	return mat
+
+func equip(id: int) -> bool:
+	if id < 0 or id >= SKINS.size(): return false
+	if id not in owned:
+		if wallet < PRICES[id]: return false
+		wallet -= PRICES[id]
+		owned.append(id)
+	skin = id
+	save_settings()
+	return true
+
+func collect(room: int, slot: int) -> bool:
+	var mask := int(coins.get(room,0))
+	if mask & (1 << slot): return false
+	coins[room] = mask | (1 << slot)
+	wallet += 1
+	save_settings()
+	return true
+
+func reset_rewards() -> void:
+	wallet = 0
+	skin = 0
+	owned = [0]
+	coins.clear()
+	secrets.clear()
+
+var lifetime_deaths := 0
+const FADE_COLOR := Color("6b1606")
 
 var music_volume := 0.8
 var sfx_volume := 0.9
@@ -25,7 +92,7 @@ var fullscreen := false
 ## UI language code ("en", "zh"); the Locale autoload owns the table itself.
 var locale := "en"
 
-## Best run per room, keyed by room number: fewer deaths wins, then faster time.
+## Independent fastest time and lowest death count for each cleared room.
 var records := {}
 
 var _fade_layer: CanvasLayer
@@ -38,6 +105,9 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_overlay()
 	load_settings()
+	if OS.has_feature("mobile") and DisplayServer.get_name() != "headless":
+		# Keep the screen awake while the player is stuck on a trap.
+		DisplayServer.screen_set_keep_on(true)
 
 
 func _build_overlay() -> void:
@@ -58,13 +128,20 @@ func _build_overlay() -> void:
 # ---------------------------------------------------------------- settings ----
 func load_settings() -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(SETTINGS_PATH) == OK:
+	if cfg.load(save_path) == OK or cfg.load("user://baitfall_settings.cfg") == OK:
 		music_volume = clampf(float(cfg.get_value("settings", "music_volume", music_volume)), 0.0, 1.0)
 		sfx_volume = clampf(float(cfg.get_value("settings", "sfx_volume", sfx_volume)), 0.0, 1.0)
 		screen_shake = bool(cfg.get_value("settings", "screen_shake", screen_shake))
 		fullscreen = bool(cfg.get_value("settings", "fullscreen", fullscreen))
 		locale = String(cfg.get_value("settings", "locale", locale))
-		records = _read_records(cfg)
+		if cfg.has_section("campaign"):
+			lifetime_deaths = int(cfg.get_value("campaign", "deaths", 0))
+			records = _read_records(cfg)
+			wallet = cfg.get_value("rewards","wallet",0)
+			coins = cfg.get_value("rewards","coins",{})
+			owned = cfg.get_value("rewards","owned",[0])
+			skin = cfg.get_value("rewards","skin",0)
+			secrets = cfg.get_value("rewards","secrets",{})
 	_apply_settings()
 
 
@@ -101,12 +178,16 @@ func save_settings() -> void:
 		var rec: Dictionary = records[level_number]
 		cfg.set_value("records", prefix + "deaths", int(rec["deaths"]))
 		cfg.set_value("records", prefix + "time", float(rec["time"]))
-	cfg.save(SETTINGS_PATH)
+	cfg.set_value("campaign", "deaths", lifetime_deaths)
+	for key in ["wallet","coins","owned","skin","secrets"]:
+		cfg.set_value("rewards",key,get(key))
+	if cfg.save(save_path) != OK:
+		push_warning("Could not save campaign")
 
 
 func _apply_settings() -> void:
 	AudioManager.set_volumes(music_volume, sfx_volume)
-	if DisplayServer.get_name() == "headless":
+	if DisplayServer.get_name() == "headless" or not OS.has_feature("pc"):
 		return
 	var want := DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
 	if DisplayServer.window_get_mode() != want:
@@ -147,6 +228,7 @@ func level_count() -> int:
 
 
 func level_scene(level_number: int) -> String:
+	if level_number in [31,32]: return "res://campaign/%d.tscn" % level_number
 	if level_number < 1 or level_number > LEVELS.size():
 		return ""
 	return String(LEVELS[level_number - 1]["scene"])
@@ -184,17 +266,25 @@ func rooms_cleared() -> int:
 
 ## Record a finished run for a room. Returns true when it beats the stored best.
 func submit_result(level_number: int, deaths: int, seconds: float) -> bool:
-	var is_best := not records.has(level_number)
-	if not is_best:
-		var prev: Dictionary = records[level_number]
-		is_best = deaths < int(prev["deaths"]) or (deaths == int(prev["deaths"]) and seconds < float(prev["time"]))
-	if is_best:
-		records[level_number] = {"deaths": deaths, "time": seconds}
+	var first := not records.has(level_number)
+	var fastest := first or seconds < best_time_for(level_number)
+	if fastest or deaths < best_deaths_for(level_number):
+		records[level_number] = {
+			"deaths": deaths if first else mini(deaths, best_deaths_for(level_number)),
+			"time": seconds if fastest else best_time_for(level_number),
+		}
 		save_settings()
-	return is_best
+		return true
+	return false
 
 
-# -------------------------------------------------------------- transitions ----
+func continue_room() -> int:
+	for n in range(1, level_count()+1):
+		if not has_record(n):
+			return n
+	return level_count()
+
+
 func is_transitioning() -> bool:
 	return _transitioning
 
@@ -222,12 +312,18 @@ func fade_in(duration := 0.3) -> void:
 
 
 ## Fade to black, switch scenes, fade back in. Safe to call from UI callbacks.
-func change_scene(path: String, duration := 0.28) -> void:
+func change_scene(path: String, duration := 0.16, cleared_room := 0) -> void:
 	if _transitioning:
 		return
 	_transitioning = true
 	get_tree().paused = false
 	await fade_out(duration)
+	if has_next_level(cleared_room):
+		var map := preload("res://scripts/UI/room_map.gd").new()
+		_fade_layer.add_child(map)
+		map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		await map.advance(cleared_room)
+		map.queue_free()
 	var err := get_tree().change_scene_to_file(path)
 	if err != OK:
 		push_error("GameManager: failed to change scene to %s (error %d)" % [path, err])

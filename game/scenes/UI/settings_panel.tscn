@@ -20,14 +20,14 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.239216, 0.054902, 0.0, 0.72)
+color = Color(0.29, 0.05, 0.01, 0.72)
 
 [node name="Box" type="PanelContainer" parent="."]
 layout_mode = 0
 offset_left = 150.0
-offset_top = 38.0
+offset_top = 16.0
 offset_right = 490.0
-offset_bottom = 322.0
+offset_bottom = 344.0
 
 [node name="Margin" type="MarginContainer" parent="Box"]
 layout_mode = 2
@@ -38,21 +38,15 @@ theme_override_constants/margin_bottom = 2
 
 [node name="Layout" type="VBoxContainer" parent="Box/Margin"]
 layout_mode = 2
+alignment = 1
 theme_override_constants/separation = 6
 
 [node name="Title" type="Label" parent="Box/Margin/Layout"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.427451, 0.070588, 0.0, 1)
+theme_override_colors/font_color = Color(0.34, 0.08, 0.02, 1)
 theme_override_fonts/font = ExtResource("2_bold")
 theme_override_font_sizes/font_size = 16
 text = "SETTINGS"
-horizontal_alignment = 1
-
-[node name="Sub" type="Label" parent="Box/Margin/Layout"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.647059, 0.164706, 0.0, 1)
-theme_override_font_sizes/font_size = 8
-text = "TUNED FOR MAXIMUM SUSPICION."
 horizontal_alignment = 1
 
 [node name="LangRow" type="HBoxContainer" parent="Box/Margin/Layout"]
@@ -63,7 +57,7 @@ theme_override_constants/separation = 6
 [node name="Label" type="Label" parent="Box/Margin/Layout/LangRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.427451, 0.070588, 0.0, 1)
+theme_override_colors/font_color = Color(0.34, 0.08, 0.02, 1)
 theme_override_font_sizes/font_size = 12
 text = "LANGUAGE"
 vertical_alignment = 1
@@ -86,7 +80,7 @@ theme_override_constants/separation = 6
 [node name="Label" type="Label" parent="Box/Margin/Layout/MusicRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.427451, 0.070588, 0.0, 1)
+theme_override_colors/font_color = Color(0.34, 0.08, 0.02, 1)
 theme_override_font_sizes/font_size = 12
 text = "MUSIC"
 vertical_alignment = 1
@@ -99,7 +93,7 @@ text = "-"
 [node name="Value" type="Label" parent="Box/Margin/Layout/MusicRow"]
 custom_minimum_size = Vector2(52, 24)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.647059, 0.164706, 0.0, 1)
+theme_override_colors/font_color = Color(0.56, 0.14, 0.03, 1)
 theme_override_fonts/font = ExtResource("2_bold")
 theme_override_font_sizes/font_size = 8
 text = "80%"
@@ -119,7 +113,7 @@ theme_override_constants/separation = 6
 [node name="Label" type="Label" parent="Box/Margin/Layout/SfxRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.427451, 0.070588, 0.0, 1)
+theme_override_colors/font_color = Color(0.34, 0.08, 0.02, 1)
 theme_override_font_sizes/font_size = 12
 text = "SOUND FX"
 vertical_alignment = 1
@@ -132,7 +126,7 @@ text = "-"
 [node name="Value" type="Label" parent="Box/Margin/Layout/SfxRow"]
 custom_minimum_size = Vector2(52, 24)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.647059, 0.164706, 0.0, 1)
+theme_override_colors/font_color = Color(0.56, 0.14, 0.03, 1)
 theme_override_fonts/font = ExtResource("2_bold")
 theme_override_font_sizes/font_size = 8
 text = "90%"
@@ -152,7 +146,7 @@ theme_override_constants/separation = 6
 [node name="Label" type="Label" parent="Box/Margin/Layout/ShakeRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.427451, 0.070588, 0.0, 1)
+theme_override_colors/font_color = Color(0.34, 0.08, 0.02, 1)
 theme_override_font_sizes/font_size = 12
 text = "SCREEN SHAKE"
 vertical_alignment = 1
@@ -171,7 +165,7 @@ theme_override_constants/separation = 6
 [node name="Label" type="Label" parent="Box/Margin/Layout/FullRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.427451, 0.070588, 0.0, 1)
+theme_override_colors/font_color = Color(0.34, 0.08, 0.02, 1)
 theme_override_font_sizes/font_size = 12
 text = "FULLSCREEN"
 vertical_alignment = 1

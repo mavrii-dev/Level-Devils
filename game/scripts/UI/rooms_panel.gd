@@ -8,7 +8,7 @@ signal closed
 signal room_chosen(level_number: int)
 
 @onready var box: PanelContainer = $Box
-@onready var list: VBoxContainer = $Box/Margin/Layout/List
+@onready var list: VBoxContainer = $Box/Margin/Layout/Scroll/List
 @onready var back_button: Button = $Box/Margin/Layout/BackButton
 
 var _open := false
@@ -45,7 +45,8 @@ func open() -> void:
 	tw.tween_property(box, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	await get_tree().process_frame
 	if _open and not _enter_buttons.is_empty():
-		_enter_buttons[0].grab_focus()
+		_enter_buttons[GameManager.continue_room()-1].grab_focus()
+		$Box/Margin/Layout/Scroll.ensure_control_visible(_enter_buttons[GameManager.continue_room()-1])
 
 
 func close() -> void:
@@ -84,21 +85,22 @@ func _rebuild() -> void:
 		var text_box := VBoxContainer.new()
 		text_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		text_box.add_theme_constant_override("separation", 0)
+		text_box.alignment = BoxContainer.ALIGNMENT_CENTER
 		row.add_child(text_box)
-		var title_text := Locale.fmt("ROOM %02d  //  %s", [level_number, Locale.t(GameManager.level_title(level_number))])
+		var title_text := "%02d    %s" % [level_number, Locale.t(GameManager.level_title(level_number))]
 		text_box.add_child(UiStyle.make_label(title_text, Locale.label_size(12), TilePainter.RED, true))
-		var record_text := ""
 		if GameManager.has_record(level_number):
-			record_text = Locale.fmt("BEST  //  %d DEATHS  //  %s", [
+			var record_text := Locale.fmt("BEST    %d DEATHS    %s", [
 				GameManager.best_deaths_for(level_number),
 				HUD.format_time(GameManager.best_time_for(level_number)),
 			])
-		else:
-			record_text = Locale.t("NO RECORD YET")
-		text_box.add_child(UiStyle.make_label(record_text, Locale.label_size(8), Color(TilePainter.RED, 0.8)))
+			text_box.add_child(UiStyle.make_label(record_text, Locale.label_size(8), Color(TilePainter.RED, 0.8)))
 		var enter := Button.new()
 		enter.name = "Enter"
 		enter.text = Locale.t("ENTER")
+		enter.disabled = level_number > GameManager.continue_room() and not GameManager.has_record(level_number)
+		if enter.disabled:
+			enter.text = Locale.t("LOCKED")
 		enter.custom_minimum_size = Vector2(70, 24)
 		enter.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		UiStyle.wire_buttons([enter])
@@ -112,11 +114,8 @@ func _rebuild() -> void:
 func _card_style() -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = TilePainter.CREAM
-	sb.border_color = TilePainter.RED
-	sb.border_width_left = 2
-	sb.border_width_right = 2
-	sb.border_width_top = 2
-	sb.border_width_bottom = 2
+	sb.border_color = Color(TilePainter.RED, 0.25)
+	sb.border_width_bottom = 1
 	sb.content_margin_left = 0.0
 	sb.content_margin_right = 0.0
 	sb.content_margin_top = 0.0

@@ -5,7 +5,8 @@ extends Trap
 ## Origin = bottom-centre of the door (standing on the floor).
 
 @export var trigger_zone := Rect2(-230, -84, 220, 84)
-@export var taunt_time := 1.9
+@export var taunt_time := 0.65
+@export var reverse_hint := false
 
 enum State { IDLE, TAUNT, SINK, DONE }
 
@@ -37,22 +38,22 @@ func _ready() -> void:
 
 
 func _on_locale_changed() -> void:
-	_taunt_label.text = Locale.t("NOT TODAY >>")
-	_taunt_label.add_theme_font_size_override("font_size", Locale.label_size(16))
+	_taunt_label.text = ("<<  WRONG WAY" if reverse_hint else Locale.t("NOT TODAY >>"))
+	_taunt_label.add_theme_font_size_override("font_size", Locale.label_size(10))
 
 
 func _build_taunt_label() -> void:
 	_taunt_label = Label.new()
 	_taunt_label.name = "Taunt"
-	_taunt_label.text = Locale.t("NOT TODAY >>")
+	_taunt_label.text = ("<<  WRONG WAY" if reverse_hint else Locale.t("NOT TODAY >>"))
 	_taunt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_taunt_label.position = Vector2(-110, -130)
+	_taunt_label.position = Vector2(-110, -91)
 	_taunt_label.size = Vector2(220, 20)
 	_taunt_label.add_theme_font_override("font", UiStyle.bold())
-	_taunt_label.add_theme_font_size_override("font_size", Locale.label_size(16))
+	_taunt_label.add_theme_font_size_override("font_size", Locale.label_size(10))
 	_taunt_label.add_theme_color_override("font_color", TilePainter.ORANGE_HOT)
 	_taunt_label.add_theme_color_override("font_outline_color", TilePainter.INK)
-	_taunt_label.add_theme_constant_override("outline_size", 6)
+	_taunt_label.add_theme_constant_override("outline_size", 2)
 	_taunt_label.pivot_offset = Vector2(110, 10)
 	_taunt_label.visible = false
 	add_child(_taunt_label)
@@ -103,7 +104,7 @@ func _show_taunt() -> void:
 		return
 	_taunt_label.visible = true
 	_taunt_label.modulate = Color(1, 1, 1, 0)
-	_taunt_label.scale = Vector2(1.5, 1.5)
+	_taunt_label.scale = Vector2(1.12, 1.12)
 	if _taunt_tween and _taunt_tween.is_valid():
 		_taunt_tween.kill()
 	_taunt_tween = create_tween()

@@ -94,8 +94,7 @@ func _draw() -> void:
 	var by := 10.0
 	draw_rect(Rect2(bx, by, bw, 20.0), TilePainter.RED_DEEP, true)
 	draw_rect(Rect2(bx + 2.0, by + 2.0, bw - 4.0, 16.0), TilePainter.RED, true)
-	var font := UiStyle.bold()
-	draw_string(font, Vector2(bx, by + 13.0), Locale.t("GRAVITY FLIPPED"), HORIZONTAL_ALIGNMENT_CENTER, bw, Locale.label_size(8), TilePainter.CREAM)
+	_draw_banner_text(Locale.t("GRAVITY FLIPPED"), bx, by, bw)
 	# rising arrows
 	var scroll := fmod(_t * 30.0, 16.0)
 	var x := 12.0
@@ -107,3 +106,36 @@ func _draw() -> void:
 			draw_line(Vector2(x + 4.0, y), tip, TilePainter.CREAM, 2.0)
 			y -= 32.0
 		x += 28.0
+
+func _draw_banner_text(text: String, bx: float, by: float, bw: float) -> void:
+	# Fit the label inside narrow zones: prefer a compact two-line split over
+	# clipping or shrinking text below legibility.
+	var font := UiStyle.bold()
+	var base_size := Locale.label_size(8)
+	var inner := maxf(8.0, bw - 8.0)
+	var fs := base_size
+	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	if width <= inner:
+		draw_string(font, Vector2(bx, by + 13.0), text, HORIZONTAL_ALIGNMENT_CENTER, bw, fs, TilePainter.CREAM)
+		return
+	var parts := text.split(" ", false)
+	if parts.size() >= 2:
+		var lines: Array[String] = [parts[0]]
+		if parts.size() > 2:
+			lines.append(" ".join(parts.slice(1)))
+		else:
+			lines.append(parts[1])
+		var maxw := 0.0
+		for line in lines:
+			maxw = maxf(maxw, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
+		if maxw <= inner:
+			var line_h := minf(9.0, 18.0 / float(lines.size()))
+			var total_h := line_h * float(lines.size())
+			var ty := by + (20.0 - total_h) * 0.5 + font.get_ascent(fs) * (line_h / maxf(1.0, float(fs)))
+			for i in lines.size():
+				draw_string(font, Vector2(bx, ty + float(i) * line_h), lines[i], HORIZONTAL_ALIGNMENT_CENTER, bw, fs, TilePainter.CREAM)
+			return
+	while fs > 5 and width > inner:
+		fs -= 1
+		width = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	draw_string(font, Vector2(bx, by + 13.0), text, HORIZONTAL_ALIGNMENT_CENTER, bw, fs, TilePainter.CREAM)

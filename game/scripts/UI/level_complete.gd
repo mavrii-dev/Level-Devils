@@ -9,7 +9,6 @@ signal menu_requested
 @onready var root: Control = $Root
 @onready var box: PanelContainer = $Root/Box
 @onready var title_label: Label = $Root/Box/Margin/Layout/Title
-@onready var sub_label: Label = $Root/Box/Margin/Layout/Sub
 @onready var rank_label: Label = $Root/Box/Margin/Layout/Rank
 @onready var stats_label: Label = $Root/Box/Margin/Layout/Stats
 @onready var best_label: Label = $Root/Box/Margin/Layout/Best
@@ -65,7 +64,14 @@ func present(stats: Dictionary) -> void:
 		best_label.visible = false
 	var has_next := bool(stats.get("has_next", false))
 	next_button.visible = has_next
-	sub_label.text = Locale.t("ANOTHER ROOM IS WAITING. IT HEARD YOU." if has_next else "THE HOUSE LETS YOU GO. FOR NOW.")
+	if not has_next:
+		title_label.text = "GATE OPEN"
+		rank_label.text = "%d / %d ROOMS CLEAR" % [GameManager.rooms_cleared(), GameManager.level_count()]
+		stats_label.text = "FIGHT  %s
+RETRIES  %d
+TOTAL DEATHS  %d" % [HUD.format_time(seconds),deaths,GameManager.lifetime_deaths]
+		play_again_button.text = "REMATCH"
+		menu_button.text = "WORLD MAP"
 	visible = true
 	root.modulate.a = 0.0
 	box.pivot_offset = box.size * 0.5
@@ -78,7 +84,7 @@ func present(stats: Dictionary) -> void:
 	if has_next:
 		next_button.grab_focus()
 	else:
-		play_again_button.grab_focus()
+		menu_button.grab_focus()
 
 
 func _on_next() -> void:

@@ -1,0 +1,47 @@
+[gd_scene load_steps=24 format=3]
+
+[ext_resource type="Script" path="res://scripts/afterhours.gd" id="1_level"]
+[ext_resource type="Script" path="res://scripts/art/backdrop.gd" id="2_backdrop"]
+[ext_resource type="Script" path="res://scripts/art/ground_block.gd" id="3_ground"]
+[ext_resource type="PackedScene" path="res://scenes/traps/exit_door.tscn" id="11_exit"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="14_player"]
+[ext_resource type="PackedScene" path="res://scenes/UI/hud.tscn" id="15_hud"]
+[ext_resource type="PackedScene" path="res://scenes/UI/pause_menu.tscn" id="16_pause"]
+[ext_resource type="PackedScene" path="res://scenes/UI/level_complete.tscn" id="17_complete"]
+
+[node name="Room" type="Node2D"]
+script = ExtResource("1_level")
+level_number = 24
+level_title = "Thread the Needle"
+bounds = Rect2(0, 0, 1280, 720)
+kill_y = 730.0
+
+[node name="Background" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="Backdrop" type="Control" parent="Background"]
+mouse_filter = 2
+script = ExtResource("2_backdrop")
+chapter = 0
+
+[node name="Traps" type="Node2D" parent="."]
+
+[node name="ExitDoor" parent="Traps" instance=ExtResource("11_exit")]
+position = Vector2(1190, 560)
+max_flee = 0
+
+[node name="Player" parent="." instance=ExtResource("14_player")]
+position = Vector2(80, 560)
+
+[node name="SpawnPoint" type="Marker2D" parent="."]
+position = Vector2(80, 560)
+
+[node name="FX" type="Node2D" parent="."]
+
+[node name="UI" type="Node" parent="."]
+
+[node name="HUD" parent="UI" instance=ExtResource("15_hud")]
+
+[node name="PauseMenu" parent="UI" instance=ExtResource("16_pause")]
+
+[node name="LevelComplete" parent="UI" instance=ExtResource("17_complete")]

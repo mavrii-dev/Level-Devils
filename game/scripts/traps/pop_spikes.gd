@@ -5,7 +5,7 @@ extends Trap
 ## Works on floors (rising) and ceilings (dropping) via `from_ceiling`.
 ## Origin: bottom-centre of the spike base (floor) or top-centre (ceiling).
 
-enum TriggerMode { PROXIMITY, LAND, JUMP, MOVEMENT }
+enum TriggerMode { PROXIMITY, LAND, JUMP, MOVEMENT, RETREAT }
 
 @export var spike_count := 3
 @export var from_ceiling := false
@@ -162,6 +162,8 @@ func _consider_trigger(p: Player) -> void:
 			ready_to_fire = _landed_now
 		TriggerMode.JUMP:
 			ready_to_fire = p.velocity.y * p.gravity_dir < -80.0
+		TriggerMode.RETREAT:
+			ready_to_fire = p.velocity.x < -28.0
 		TriggerMode.MOVEMENT:
 			ready_to_fire = absf(p.velocity.x) > 28.0
 	if not ready_to_fire:
@@ -182,26 +184,29 @@ func trigger_now() -> void:
 
 func _arm() -> void:
 	_state = "arming"
+	queue_redraw()
 	_pending = false
 	_seq += 1
 	var my_seq := _seq
 	trigger.set_deferred("monitoring", false)
 	AudioManager.play_sfx("trap_click", 0.04, -1.0)
 	triggered.emit(global_position, 0.6)
-	await get_tree().create_timer(arming_delay, false).timeout
+	await get_tree().create_timer(arming_delay, false, true).timeout
 	if not is_inside_tree() or my_seq != _seq or _state != "arming":
 		return
 	_rise()
 
 
 func _rise() -> void:
+	sprite.visible = true
 	_state = "rising"
+	queue_redraw()
 	set_shape_enabled(hazard_shape, true)
 	AudioManager.play_sfx("pop_spikes", 0.04)
 	triggered.emit(global_position + Vector2(0, -14), 2.0)
 	if _tween and _tween.is_valid():
 		_tween.kill()
-	_tween = create_tween()
+	_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_tween.tween_property(_mover, "position", Vector2.ZERO, rise_time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_tween.tween_callback(_on_risen)
 
@@ -219,12 +224,13 @@ func _begin_retract() -> void:
 	set_shape_enabled(hazard_shape, false)
 	if _tween and _tween.is_valid():
 		_tween.kill()
-	_tween = create_tween()
+	_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_tween.tween_property(_mover, "position", _hidden_pos, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	_tween.tween_callback(_on_retracted)
 
 
 func _on_retracted() -> void:
+	sprite.visible = false
 	if _state != "retracting":
 		return
 	_state = "cooldown"
@@ -236,6 +242,8 @@ func is_up() -> bool:
 
 
 func reset_trap() -> void:
+	queue_redraw()
+	sprite.visible = false
 	_seq += 1
 	_state = "hidden"
 	_seen_player = false
@@ -252,3 +260,14 @@ func reset_trap() -> void:
 	_mover.position = _hidden_pos
 	set_shape_enabled(hazard_shape, false)
 	trigger.set_deferred("monitoring", auto_trigger)
+
+
+func _draw() -> void:
+	if _state != "arming":
+		return
+	# A hairline and three bright teeth mark the exact edge during the click.
+	var width := SPIKE_W * spike_count
+	var y := 0.0 if from_ceiling else -3.0
+	draw_rect(Rect2(-width / 2, y, width, 3), TilePainter.RED)
+	for i in spike_count:
+		draw_rect(Rect2((i + 0.5) * SPIKE_W - width / 2 - 2, y, 4, 3), TilePainter.CREAM)

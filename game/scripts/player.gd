@@ -9,17 +9,17 @@ signal landed(impact_speed: float)
 signal jumped
 
 @export_group("Running")
-@export var move_speed := 210.0
-@export var ground_accel := 2600.0
-@export var ground_decel := 3200.0
-@export var air_accel := 1800.0
-@export var air_decel := 650.0
+@export var move_speed := 260.0
+@export var ground_accel := 4600.0
+@export var ground_decel := 6500.0
+@export var air_accel := 4600.0
+@export var air_decel := 3100.0
 @export_group("Jumping")
 @export var gravity := 1500.0
-@export var jump_velocity := -520.0
-@export var max_fall_speed := 820.0
-@export var coyote_time := 0.10
-@export var jump_buffer_time := 0.12
+@export var jump_velocity := -510.0
+@export var max_fall_speed := 900.0
+@export var coyote_time := 0.035
+@export var jump_buffer_time := 0.052
 ## Fraction of jump velocity kept when the jump button is released early.
 @export var jump_cut_factor := 0.45
 
@@ -36,7 +36,6 @@ var invert_controls := false
 var _coyote := 0.0
 var _jump_buffer := 0.0
 var _jump_cuttable := false
-var _jump_was_held := false
 var _fall_speed := 0.0
 var _anim_time := 0.0
 var _squash := Vector2.ONE
@@ -91,6 +90,9 @@ func _physics_process(delta: float) -> void:
 		accel = ground_accel if is_on_floor() else air_accel
 	else:
 		accel = ground_decel if is_on_floor() else air_decel
+	# Brake faster when the player explicitly reverses direction.
+	if dir * velocity.x < 0.0:
+		accel *= 1.8
 	velocity.x = move_toward(velocity.x, dir * move_speed, accel * delta)
 
 	# coyote time + jump buffering
@@ -107,14 +109,15 @@ func _physics_process(delta: float) -> void:
 		_do_jump()
 
 	# variable jump height: releasing jump early cuts the ascent once
+	# (up_speed is negative while moving against gravity in either normal or flipped mode)
 	var jump_held := Input.is_action_pressed("jump")
-	var apex_velocity := jump_velocity * gravity_dir
-	if _jump_cuttable and not jump_held and velocity.y * gravity_dir > apex_velocity * jump_cut_factor:
-		velocity.y = apex_velocity * jump_cut_factor
+	var up_speed := velocity.y * gravity_dir
+	var cut_speed := jump_velocity * jump_cut_factor
+	if _jump_cuttable and not jump_held and up_speed < cut_speed:
+		velocity.y = cut_speed * gravity_dir
 		_jump_cuttable = false
-	if velocity.y * gravity_dir >= 0.0:
+	if up_speed >= 0.0:
 		_jump_cuttable = false
-	_jump_was_held = jump_held
 
 	_apply_gravity(delta)
 	_move_and_react(delta)
@@ -160,7 +163,7 @@ func _do_jump() -> void:
 	_coyote = 0.0
 	_jump_buffer = 0.0
 	_jump_cuttable = true
-	_squash = Vector2(0.74, 1.26)
+	_squash = Vector2(0.88, 1.12)
 	jumped.emit()
 	AudioManager.play_sfx("jump", 0.05)
 
@@ -232,7 +235,9 @@ func _process(delta: float) -> void:
 	_squash = _squash.lerp(Vector2.ONE, 1.0 - exp(-16.0 * delta))
 	if _squash.distance_to(Vector2.ONE) < 0.002:
 		_squash = Vector2.ONE
-	sprite.scale = _squash
+	if alive:
+		sprite.scale = _squash
+		sprite.position.y = -32 * _squash.y
 
 
 ## The pack's silhouette is drawn looking to the LEFT (straight back on the right,
@@ -313,9 +318,9 @@ func revive_at(pos: Vector2) -> void:
 	sprite.frame = 0
 	sprite.flip_v = false
 	_apply_facing()
-	sprite.modulate = Color(1.5, 1.5, 1.5, 0.0)
+	sprite.modulate = Color(1.5, 1.5, 1.5, 0.8)
 	_spawn_tween = create_tween()
-	_spawn_tween.tween_property(sprite, "modulate", Color(1, 1, 1, 1), 0.22)
+	_spawn_tween.tween_property(sprite, "modulate", Color(1, 1, 1, 1), 0.10)
 	hurtbox.set_deferred("monitorable", true)
 	camera.set_facing(1)
 	camera.snap_to_target()

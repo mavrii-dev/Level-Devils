@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/traps/exit_door.gd" id="1_exit"]
-[ext_resource type="Texture2D" path="res://assets/sprites/on_amber/door.png" id="2_png"]
+[ext_resource type="Texture2D" path="res://assets/sprites/original/gate.svg" id="2_png"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_trigger"]
 size = Vector2(44, 54)

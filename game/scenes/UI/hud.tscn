@@ -24,7 +24,7 @@ offset_left = 11.0
 offset_top = 10.0
 offset_right = 15.0
 offset_bottom = 24.0
-color = Color(0.427451, 0.070588, 0.0, 1)
+color = Color(0.34, 0.08, 0.02, 1)
 mouse_filter = 2
 
 [node name="PauseBarB" type="ColorRect" parent="Root"]
@@ -33,7 +33,7 @@ offset_left = 18.0
 offset_top = 10.0
 offset_right = 22.0
 offset_bottom = 24.0
-color = Color(0.427451, 0.070588, 0.0, 1)
+color = Color(0.34, 0.08, 0.02, 1)
 mouse_filter = 2
 
 [node name="ResetIcon" type="Control" parent="Root"]
@@ -47,29 +47,29 @@ script = ExtResource("4_reset")
 
 [node name="Crumb0" type="ColorRect" parent="Root"]
 layout_mode = 0
-offset_left = 297.0
-offset_top = 10.0
-offset_right = 306.0
-offset_bottom = 19.0
-color = Color(0.427451, 0.070588, 0.0, 1)
+offset_left = 88.0
+offset_top = 12.0
+offset_right = 97.0
+offset_bottom = 21.0
+color = Color(0.34, 0.08, 0.02, 1)
 mouse_filter = 2
 
 [node name="Crumb1" type="ColorRect" parent="Root"]
 layout_mode = 0
-offset_left = 311.0
-offset_top = 10.0
-offset_right = 320.0
-offset_bottom = 19.0
-color = Color(0.427451, 0.070588, 0.0, 1)
+offset_left = 104.0
+offset_top = 12.0
+offset_right = 113.0
+offset_bottom = 21.0
+color = Color(0.34, 0.08, 0.02, 1)
 mouse_filter = 2
 
 [node name="Crumb2" type="ColorRect" parent="Root"]
 layout_mode = 0
-offset_left = 325.0
-offset_top = 10.0
-offset_right = 334.0
-offset_bottom = 19.0
-color = Color(0.427451, 0.070588, 0.0, 1)
+offset_left = 120.0
+offset_top = 12.0
+offset_right = 129.0
+offset_bottom = 21.0
+color = Color(0.34, 0.08, 0.02, 1)
 mouse_filter = 2
 
 [node name="DeathsLabel" type="Label" parent="Root"]
@@ -77,8 +77,8 @@ layout_mode = 0
 offset_left = 520.0
 offset_top = 8.0
 offset_right = 628.0
-offset_bottom = 22.0
-theme_override_colors/font_color = Color(0.427451, 0.070588, 0.0, 1)
+offset_bottom = 26.0
+theme_override_colors/font_color = Color(0.34, 0.08, 0.02, 1)
 theme_override_fonts/font = ExtResource("3_bold")
 theme_override_font_sizes/font_size = 8
 text = "DEATHS    0"
@@ -92,7 +92,7 @@ offset_left = 0.0
 offset_top = 0.0
 offset_right = 10.0
 offset_bottom = 10.0
-theme_override_colors/font_color = Color(0.427451, 0.070588, 0.0, 1)
+theme_override_colors/font_color = Color(0.34, 0.08, 0.02, 1)
 theme_override_fonts/font = ExtResource("2_regular")
 theme_override_font_sizes/font_size = 8
 
@@ -110,7 +110,7 @@ offset_left = 0.0
 offset_top = 0.0
 offset_right = 640.0
 offset_bottom = 24.0
-theme_override_colors/font_color = Color(0.427451, 0.070588, 0.0, 1)
+theme_override_colors/font_color = Color(0.34, 0.08, 0.02, 1)
 theme_override_fonts/font = ExtResource("3_bold")
 theme_override_font_sizes/font_size = 24
 text = "ROOM 01"
@@ -122,7 +122,7 @@ offset_left = 0.0
 offset_top = 28.0
 offset_right = 640.0
 offset_bottom = 44.0
-theme_override_colors/font_color = Color(0.647059, 0.164706, 0.0, 1)
+theme_override_colors/font_color = Color(0.56, 0.14, 0.03, 1)
 theme_override_fonts/font = ExtResource("2_regular")
 theme_override_font_sizes/font_size = 8
 text = "HOUSE RULES"
@@ -134,7 +134,7 @@ offset_left = 0.0
 offset_top = 48.0
 offset_right = 640.0
 offset_bottom = 60.0
-theme_override_colors/font_color = Color(0.647059, 0.164706, 0.0, 1)
+theme_override_colors/font_color = Color(0.56, 0.14, 0.03, 1)
 theme_override_fonts/font = ExtResource("2_regular")
 theme_override_font_sizes/font_size = 8
 text = ""
@@ -146,18 +146,7 @@ offset_left = 0.0
 offset_top = 34.0
 offset_right = 640.0
 offset_bottom = 50.0
-theme_override_colors/font_color = Color(0.427451, 0.070588, 0.0, 1)
-theme_override_fonts/font = ExtResource("3_bold")
-theme_override_font_sizes/font_size = 12
-horizontal_alignment = 1
-
-[node name="Quip" type="Label" parent="Root"]
-layout_mode = 0
-offset_left = 0.0
-offset_top = 176.0
-offset_right = 640.0
-offset_bottom = 194.0
-theme_override_colors/font_color = Color(0.647059, 0.164706, 0.0, 1)
+theme_override_colors/font_color = Color(0.34, 0.08, 0.02, 1)
 theme_override_fonts/font = ExtResource("3_bold")
 theme_override_font_sizes/font_size = 12
 horizontal_alignment = 1

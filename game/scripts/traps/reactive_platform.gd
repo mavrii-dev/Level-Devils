@@ -5,8 +5,7 @@ extends StaticBody2D
 ##   VANISH - flickers out of existence
 ##   SLIDE  - shoots sideways out from under the player
 ##   DROP   - drops away into the pit
-## It returns after `restore_time` and stays put until the next respawn, so a
-## patient player can always cross after watching the trick once.
+## Remains gone for the rest of the attempt.
 
 signal triggered(world_pos: Vector2, shake: float)
 
@@ -19,15 +18,14 @@ enum State { IDLE, WARN, ACTED, GONE }
 		if is_node_ready():
 			_rebuild()
 @export var mode: Mode = Mode.VANISH
+@export var on_jump := false
 @export var approach_distance := 86.0
 @export var warn_time := 0.28
-@export var restore_time := 1.8
 @export var slide_vector := Vector2(-160, 0)
 @export var drop_distance := 320.0
 
 var _state: State = State.IDLE
 var _home := Vector2.ZERO
-var _spent := false
 var _timer := 0.0
 var _t := 0.0
 var _shape: CollisionShape2D
@@ -61,14 +59,12 @@ func _rebuild() -> void:
 func _physics_process(delta: float) -> void:
 	match _state:
 		State.IDLE:
-			if _spent:
-				return
 			var player := get_tree().get_first_node_in_group("player") as Player
 			if player == null or not player.alive:
 				return
 			var px := player.global_position.x
 			var py := player.global_position.y
-			if px >= global_position.x - approach_distance and px <= global_position.x + size.x + approach_distance and absf(py - global_position.y) < 150.0:
+			if (not on_jump or player.velocity.y < -80.0) and px >= global_position.x - approach_distance and px <= global_position.x + size.x + approach_distance and absf(py - global_position.y) < 150.0:
 				_start_warn()
 		State.WARN:
 			_t += delta
@@ -120,13 +116,13 @@ func _on_gone() -> void:
 	if _state != State.ACTED:
 		return
 	_state = State.GONE
-	_timer = restore_time
 	visible = false
 
 
-func _restore() -> void:
+func reset_trap() -> void:
+	if _tween and _tween.is_valid():
+		_tween.kill()
 	_state = State.IDLE
-	_spent = true
 	position = _home
 	rotation = 0.0
 	modulate = Color(1, 1, 1, 1)
@@ -138,27 +134,8 @@ func _restore() -> void:
 	queue_redraw()
 
 
-func reset_trap() -> void:
-	_spent = false
-	_state = State.IDLE
-	_timer = 0.0
-	_t = 0.0
-	if _tween and _tween.is_valid():
-		_tween.kill()
-	_restore()
-	_spent = false
-	queue_redraw()
-
-
 func get_state() -> State:
 	return _state
-
-
-func _process(delta: float) -> void:
-	if _state == State.GONE:
-		_timer -= delta
-		if _timer <= 0.0:
-			_restore()
 
 
 func _draw() -> void:

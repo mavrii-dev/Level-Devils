@@ -33,11 +33,12 @@ func _ready() -> void:
 	trigger.collision_mask = 2
 	trigger.monitorable = false
 	var box := RectangleShape2D.new()
-	box.size = Vector2(44.0, 54.0)
+	box.size = Vector2(40.0, 60.0)
 	trigger_shape.shape = box
 	trigger.position = Vector2(0.0, -32.0)
 	trigger.area_entered.connect(_on_trigger_area_entered)
 	Locale.changed.connect(queue_redraw)
+	_flee_remaining = max_flee
 	reset_trap()
 
 
@@ -102,8 +103,8 @@ func _begin_flee() -> void:
 	if _tween and _tween.is_valid():
 		_tween.kill()
 	var target_x := global_position.x + flee_step
-	_tween = create_tween()
-	_tween.tween_method(_shake_door, 0.0, 0.22, 0.22)
+	_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_tween.tween_method(_shake_door, 0.0, 0.14, 0.14)
 	_tween.tween_callback(_dash_start)
 	_tween.tween_property(self, "position:x", target_x, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 	_tween.tween_callback(_flee_finished)

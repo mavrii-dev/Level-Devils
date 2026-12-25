@@ -34,7 +34,14 @@ func _ready() -> void:
 	sfx_plus.pressed.connect(func() -> void: _change_sfx(STEP))
 	shake_toggle.pressed.connect(_toggle_shake)
 	fullscreen_toggle.pressed.connect(_toggle_fullscreen)
+	fullscreen_toggle.get_parent().visible = OS.has_feature("pc")
 	back_button.pressed.connect(close)
+	var reset := Button.new()
+	reset.text = "RESET PROGRESS"
+	reset.add_theme_font_size_override("font_size",8)
+	$Box/Margin/Layout.add_child(reset)
+	reset.pressed.connect(confirm_reset.bind(reset))
+	closed.connect(func(): reset.text = "RESET PROGRESS")
 	refresh()
 
 
@@ -111,3 +118,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _open and (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel")):
 		get_viewport().set_input_as_handled()
 		close()
+
+func confirm_reset(button:Button) -> void:
+	if button.text == "RESET PROGRESS":
+		button.text = "ERASE RECORDS, COINS AND SKINS? PRESS AGAIN"
+		return
+	GameManager.records.clear()
+	GameManager.reset_rewards()
+	GameManager.lifetime_deaths = 0
+	GameManager.save_settings()
+	button.text = "RESET PROGRESS"
+	close()
